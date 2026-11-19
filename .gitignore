@@ -66,6 +66,8 @@ repo/
 !**/src/**/repo/
 
 ### Local Design and Verification Notes ###
-/docs/
+/docs/*
+!/docs/assets-for-readme/
 /Spec.md
 /artwork/
+/DEVELOPMENT.md

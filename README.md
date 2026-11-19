@@ -4,6 +4,69 @@ If you're used to going anywhere in Warframe, Minecraft can feel a little ground
 
 Slides, jumps, and rolls flow into one another, with bending elbows and knees and your own Minecraft skin. Two shoulder views let you watch yourself move.
 
+![Slide, bullet jump, air roll and aim glide](docs/assets-for-readme/combo-flow-cinematic.gif)
+
+## In motion
+
+Skin: **Delphinium (Alex)** — an original Alex-model skin created by **Yagen**.
+
+Recorded in Minecraft Java 1.21.1. The cinematic column uses a separate recording camera.
+
+<details>
+<summary>Movement chains</summary>
+
+| Move | NFP Free (Automatic) | NFP Fixed | Cinematic camera |
+| --- | --- | --- | --- |
+| Slide, bullet jump, air roll and glide | <img src="docs/assets-for-readme/combo-flow-auto.gif" width="240" alt="Slide, bullet jump, air roll and glide — NFP Free (Automatic)" loading="lazy"> | <img src="docs/assets-for-readme/combo-flow-fixed.gif" width="240" alt="Slide, bullet jump, air roll and glide — NFP Fixed" loading="lazy"> | <img src="docs/assets-for-readme/combo-flow-cinematic.gif" width="240" alt="Slide, bullet jump, air roll and glide — Cinematic camera" loading="lazy"> |
+| Bullet jump, latch, wall dash and glide | <img src="docs/assets-for-readme/combo-wall-auto.gif" width="240" alt="Bullet jump, latch, wall dash and glide — NFP Free (Automatic)" loading="lazy"> | <img src="docs/assets-for-readme/combo-wall-fixed.gif" width="240" alt="Bullet jump, latch, wall dash and glide — NFP Fixed" loading="lazy"> | <img src="docs/assets-for-readme/combo-wall-cinematic.gif" width="240" alt="Bullet jump, latch, wall dash and glide — Cinematic camera" loading="lazy"> |
+
+</details>
+
+<details>
+<summary>Ground movement</summary>
+
+| Move | NFP Free (Automatic) | NFP Fixed | Cinematic camera |
+| --- | --- | --- | --- |
+| Crouch walking | <img src="docs/assets-for-readme/crouch-walk-auto.gif" width="240" alt="Crouch walking — NFP Free (Automatic)" loading="lazy"> | <img src="docs/assets-for-readme/crouch-walk-fixed.gif" width="240" alt="Crouch walking — NFP Fixed" loading="lazy"> | <img src="docs/assets-for-readme/crouch-walk-cinematic.gif" width="240" alt="Crouch walking — Cinematic camera" loading="lazy"> |
+| Slide | <img src="docs/assets-for-readme/slide-auto.gif" width="240" alt="Slide — NFP Free (Automatic)" loading="lazy"> | <img src="docs/assets-for-readme/slide-fixed.gif" width="240" alt="Slide — NFP Fixed" loading="lazy"> | <img src="docs/assets-for-readme/slide-cinematic.gif" width="240" alt="Slide — Cinematic camera" loading="lazy"> |
+
+</details>
+
+<details>
+<summary>Jumps and rolls</summary>
+
+| Move | NFP Free (Automatic) | NFP Fixed | Cinematic camera |
+| --- | --- | --- | --- |
+| Bullet jump | <img src="docs/assets-for-readme/bullet-jump-auto.gif" width="240" alt="Bullet jump — NFP Free (Automatic)" loading="lazy"> | <img src="docs/assets-for-readme/bullet-jump-fixed.gif" width="240" alt="Bullet jump — NFP Fixed" loading="lazy"> | <img src="docs/assets-for-readme/bullet-jump-cinematic.gif" width="240" alt="Bullet jump — Cinematic camera" loading="lazy"> |
+| Double jump | <img src="docs/assets-for-readme/double-jump-auto.gif" width="240" alt="Double jump — NFP Free (Automatic)" loading="lazy"> | <img src="docs/assets-for-readme/double-jump-fixed.gif" width="240" alt="Double jump — NFP Fixed" loading="lazy"> | <img src="docs/assets-for-readme/double-jump-cinematic.gif" width="240" alt="Double jump — Cinematic camera" loading="lazy"> |
+| Forward roll | <img src="docs/assets-for-readme/roll-forward-auto.gif" width="240" alt="Forward roll — NFP Free (Automatic)" loading="lazy"> | <img src="docs/assets-for-readme/roll-forward-fixed.gif" width="240" alt="Forward roll — NFP Fixed" loading="lazy"> | <img src="docs/assets-for-readme/roll-forward-cinematic.gif" width="240" alt="Forward roll — Cinematic camera" loading="lazy"> |
+| Left side flip | <img src="docs/assets-for-readme/roll-left-auto.gif" width="240" alt="Left side flip — NFP Free (Automatic)" loading="lazy"> | <img src="docs/assets-for-readme/roll-left-fixed.gif" width="240" alt="Left side flip — NFP Fixed" loading="lazy"> | <img src="docs/assets-for-readme/roll-left-cinematic.gif" width="240" alt="Left side flip — Cinematic camera" loading="lazy"> |
+| Right side flip | <img src="docs/assets-for-readme/roll-right-auto.gif" width="240" alt="Right side flip — NFP Free (Automatic)" loading="lazy"> | <img src="docs/assets-for-readme/roll-right-fixed.gif" width="240" alt="Right side flip — NFP Fixed" loading="lazy"> | <img src="docs/assets-for-readme/roll-right-cinematic.gif" width="240" alt="Right side flip — Cinematic camera" loading="lazy"> |
+| Backward handspring | <img src="docs/assets-for-readme/roll-back-auto.gif" width="240" alt="Backward handspring — NFP Free (Automatic)" loading="lazy"> | <img src="docs/assets-for-readme/roll-back-fixed.gif" width="240" alt="Backward handspring — NFP Fixed" loading="lazy"> | <img src="docs/assets-for-readme/roll-back-cinematic.gif" width="240" alt="Backward handspring — Cinematic camera" loading="lazy"> |
+
+</details>
+
+<details>
+<summary>Gliding and walls</summary>
+
+| Move | NFP Free (Automatic) | NFP Fixed | Cinematic camera |
+| --- | --- | --- | --- |
+| Aim glide | <img src="docs/assets-for-readme/aim-glide-auto.gif" width="240" alt="Aim glide — NFP Free (Automatic)" loading="lazy"> | <img src="docs/assets-for-readme/aim-glide-fixed.gif" width="240" alt="Aim glide — NFP Fixed" loading="lazy"> | <img src="docs/assets-for-readme/aim-glide-cinematic.gif" width="240" alt="Aim glide — Cinematic camera" loading="lazy"> |
+| Glide while drawing a bow | <img src="docs/assets-for-readme/glide-bow-auto.gif" width="240" alt="Glide while drawing a bow — NFP Free (Automatic)" loading="lazy"> | <img src="docs/assets-for-readme/glide-bow-fixed.gif" width="240" alt="Glide while drawing a bow — NFP Fixed" loading="lazy"> | <img src="docs/assets-for-readme/glide-bow-cinematic.gif" width="240" alt="Glide while drawing a bow — Cinematic camera" loading="lazy"> |
+| Wall latch | <img src="docs/assets-for-readme/wall-latch-auto.gif" width="240" alt="Wall latch — NFP Free (Automatic)" loading="lazy"> | <img src="docs/assets-for-readme/wall-latch-fixed.gif" width="240" alt="Wall latch — NFP Fixed" loading="lazy"> | <img src="docs/assets-for-readme/wall-latch-cinematic.gif" width="240" alt="Wall latch — Cinematic camera" loading="lazy"> |
+| Wall dashes | <img src="docs/assets-for-readme/wall-dash-auto.gif" width="240" alt="Wall dashes — NFP Free (Automatic)" loading="lazy"> | <img src="docs/assets-for-readme/wall-dash-fixed.gif" width="240" alt="Wall dashes — NFP Fixed" loading="lazy"> | <img src="docs/assets-for-readme/wall-dash-cinematic.gif" width="240" alt="Wall dashes — Cinematic camera" loading="lazy"> |
+
+</details>
+
+<details>
+<summary>Flying kick</summary>
+
+| Move | NFP Free (Automatic) | NFP Fixed | Cinematic camera |
+| --- | --- | --- | --- |
+| Kick, hit and landing slide | <img src="docs/assets-for-readme/flying-kick-auto.gif" width="240" alt="Kick, hit and landing slide — NFP Free (Automatic)" loading="lazy"> | <img src="docs/assets-for-readme/flying-kick-fixed.gif" width="240" alt="Kick, hit and landing slide — NFP Fixed" loading="lazy"> | <img src="docs/assets-for-readme/flying-kick-cinematic.gif" width="240" alt="Kick, hit and landing slide — Cinematic camera" loading="lazy"> |
+
+</details>
+
 ## Movement
 
 These are the default controls. You can rebind them in Minecraft's Controls menu. **Ctrl** remains sprint and **Shift** remains vanilla sneak. In Creative Mode, turn off flight to use these moves.
@@ -147,5 +210,3 @@ Camera and animation settings are in `config/ninjas_free_play/ninjas_free_play-c
 ## License
 
 Copyright © 2026 Yagen. All rights reserved. See [LICENSE.md](LICENSE.md).
-
-For source builds and platform setup, see [DEVELOPMENT.md](DEVELOPMENT.md).
