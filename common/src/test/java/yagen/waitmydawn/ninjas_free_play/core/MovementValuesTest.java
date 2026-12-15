@@ -5,6 +5,20 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
 class MovementValuesTest {
+    @Test void onlyLegacyRollDefaultsMigrateToTheShorterDrive() {
+        var strength = MovementAttribute.ROLL_STRENGTH;
+        assertEquals(.45, defaults().rollPerTick(), 1e-12);
+        assertEquals(12, defaults().rollTicks());
+        for (int schema = 0; schema < 7; schema++) {
+            assertEquals(9, strength.migrateConfiguredDefault(12, schema));
+            for (double custom : new double[]{0, 6, 11.99, 15})
+                assertEquals(custom, strength.migrateConfiguredDefault(custom, schema));
+        }
+        assertEquals(12, strength.migrateConfiguredDefault(12, 7));
+        assertEquals(9, strength.configuredBase(12, 12, 9));
+        assertEquals(15, strength.configuredBase(15, 12, 9));
+    }
+
     @Test void legacyKickMultiplierMigratesWithoutOverwritingCustomDefaultsOrPlayerBases() {
         var attribute=MovementAttribute.FLYING_KICK_KNOCKBACK_MULTIPLIER;
         assertEquals(1,attribute.defaultValue());

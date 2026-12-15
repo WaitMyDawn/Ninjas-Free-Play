@@ -8,6 +8,7 @@
     "ModelPartMixin",
     "HumanoidModelMixin",
     "PlayerModelMixin",
+    "PlayerAnimatorArmMixin",
     "PlayerRendererMixin",
     "CameraMixin",
     "PerspectiveMixin",

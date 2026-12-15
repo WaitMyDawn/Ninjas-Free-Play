@@ -1,6 +1,7 @@
 package yagen.waitmydawn.ninjas_free_play.player;
 
 import net.minecraft.client.Minecraft;
+import yagen.waitmydawn.ninjas_free_play.core.SlidePrediction;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.entity.player.Player;
 import net.minecraftforge.api.distmarker.Dist;
@@ -135,6 +136,8 @@ public final class ClientMovementEvents {
         if (payload.state().acknowledgedSequence() < acknowledged) return;
         acknowledged = payload.state().acknowledgedSequence();
         while (!PENDING.isEmpty() && PENDING.getFirst().input().sequence() <= acknowledged) PENDING.removeFirst();
+        boolean confirmedLanding = SlidePrediction.serverLandedFirst(payload.correctMotion(), payload.state(),
+                controller.snapshot(player.tickCount).parkour());
         controller.restore(payload.state(), player.tickCount);
         if (payload.correctMotion()) {
             player.setDeltaMovement(payload.velocity());
@@ -150,6 +153,8 @@ public final class ClientMovementEvents {
             if (decision.slideStarted())
                 ParkourPhysics.applySlide(player, pending.frame(), pending.values(), payload.correctMotion());
         }
+        if (confirmedLanding && SlidePrediction.sameSlide(payload.state().parkour(), controller.snapshot(player.tickCount).parkour()))
+            ParkourPhysics.applySlide(player, ParkourPhysics.frame(player, false), NAttributes.read(player));
         MovementPhysics.observe(player);
         MovementPhysics.applyCrouch(player);
         MovementActionHooks.reconcile(player);

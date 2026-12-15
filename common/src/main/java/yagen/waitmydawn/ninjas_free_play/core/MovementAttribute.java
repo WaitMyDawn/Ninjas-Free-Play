@@ -9,7 +9,7 @@ public enum MovementAttribute {
     CROUCH_HEIGHT_RATIO("crouch_height_ratio", 0.5, 0.25, 1, "fraction of standing height"),
     CROUCH_SPEED_MULTIPLIER("crouch_speed_multiplier", 0.55, 0.05, 1, "fraction of ordinary movement input"),
     ROLL_HEIGHT_RATIO("roll_height_ratio", 0.5, 0.25, 1, "fraction of standing height during a forward roll; side and backward flips retain standing collision height"),
-    ROLL_STRENGTH("roll_strength", 12, 0, 100, "target horizontal blocks/second during rolling"),
+    ROLL_STRENGTH("roll_strength", 9, 0, 100, "ground target and maximum additional air roll speed in blocks/second"),
     ROLL_DURATION("roll_duration", 0.6, 0.2, 2, "seconds per roll"),
     ROLL_COOLDOWN("roll_cooldown", 0.8, 0.2, 5, "seconds between roll activations"),
     AIR_JUMP_STRENGTH("air_jump_strength", 8.4, 0, 100, "blocks/second"),
@@ -24,6 +24,8 @@ public enum MovementAttribute {
     WALL_DASH_INTERVAL("wall_dash_interval", 0.35, 0.15, 2, "seconds between accepted wall jumps"),
     FLYING_KICK_DAMAGE("flying_kick_damage", 2, 0, 1000, "damage per target per flying kick"),
     FLYING_KICK_KNOCKBACK_MULTIPLIER("flying_kick_knockback_multiplier", 1.0, 0, 8, "fraction of the attacker's impact velocity added to the target before knockback resistance");
+
+    public static final int DEFAULT_SCHEMA = 7;
 
     private final String id;
     private final double defaultValue;
@@ -70,6 +72,7 @@ public enum MovementAttribute {
     }
 
     public double migrateConfiguredDefault(double current, int schema) {
+        if (schema < 7 && this == ROLL_STRENGTH && Double.compare(current, 12) == 0) return defaultValue;
         if (schema < 6 && this == FLYING_KICK_KNOCKBACK_MULTIPLIER && Double.compare(current, .5) == 0)
             return defaultValue;
         if (schema == 3 && this == SLIDE_FRICTION && Double.compare(current, .015) == 0) return defaultValue;

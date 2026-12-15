@@ -1,8 +1,10 @@
-plugins { id 'java-library' }
+apply plugin: 'java-library'
 
 // A shared checkout can be consumed by independent platform builds without sharing mutable outputs.
 layout.buildDirectory = rootProject.layout.buildDirectory.dir('shared/common')
 def repositoryRoot = rootProject.file('../..')
+def commonRoot = new File(repositoryRoot, 'common')
+def owner = commonRoot.canonicalFile == projectDir.canonicalFile
 def generatedResources = layout.buildDirectory.dir('generated/animation-resources')
 java.toolchain.languageVersion = JavaLanguageVersion.of(17)
 tasks.withType(JavaCompile).configureEach { options.release = 17; options.encoding = 'UTF-8' }
@@ -19,7 +21,6 @@ dependencies {
 }
 sourceSets {
     animationTools {
-        java.srcDir new File(repositoryRoot, 'tools/animation-exporter/src/main/java')
         compileClasspath += sourceSets.main.output.classesDirs + configurations.runtimeClasspath
         runtimeClasspath += sourceSets.main.output.classesDirs + configurations.runtimeClasspath
     }
@@ -29,12 +30,28 @@ sourceSets {
         runtimeClasspath += sourceSets.animationTools.output
     }
 }
+if (!owner) {
+    apply plugin: 'idea'
+    def syncCore = tasks.register('syncCore', Sync) {
+        // Gradle ignores extra output files when checking whether a task is up to date.
+        outputs.upToDateWhen { false }
+        from(new File(commonRoot, 'src/main/java')) { include '**/*.java' }
+        into layout.buildDirectory.dir('generated/sources/core')
+    }
+    sourceSets.main.java.srcDir(syncCore)
+    idea.module.generatedSourceDirs += syncCore.get().destinationDir
+    rootProject.tasks.named('prepareIdea') { dependsOn syncCore }
+    tasks.named('processResources') { from new File(commonRoot, 'src/main/resources') }
+    tasks.named('compileTestJava') { source new File(commonRoot, 'src/test/java') }
+    tasks.named('processTestResources') { from new File(commonRoot, 'src/test/resources') }
+    tasks.named('compileAnimationToolsJava') { source new File(commonRoot, 'src/animationTools/java') }
+}
 tasks.register('generateAnimations', JavaExec) {
     group = 'assets'
     description = 'Validates the shared Blockbench source and exports animation resources.'
     classpath = sourceSets.animationTools.runtimeClasspath
     mainClass = 'yagen.waitmydawn.ninjas_free_play.tools.animation.BlockbenchAnimationExporter'
-    inputs.dir new File(repositoryRoot, 'animations')
+    inputs.files fileTree(new File(repositoryRoot, 'animations')) { exclude 'authoring/**' }
     outputs.dir generatedResources
     outputs.file layout.buildDirectory.file('reports/animations/export.json')
     args new File(repositoryRoot, 'animations').absolutePath, generatedResources.get().asFile.absolutePath,
@@ -45,11 +62,11 @@ tasks.named('test', Test) {
     dependsOn 'generateAnimations'
     useJUnitPlatform()
     systemProperty 'nfp.repositoryRoot', repositoryRoot.absolutePath
-    systemProperty 'nfp.commonRoot', projectDir.absolutePath
+    systemProperty 'nfp.commonRoot', commonRoot.absolutePath
     systemProperty 'nfp.generatedResources', generatedResources.get().asFile.absolutePath
 }
 tasks.register('verifyPlatformBoundary') {
-    inputs.files fileTree('src/main/java') { include '**/*.java' }
+    inputs.files fileTree(new File(commonRoot, 'src/main/java')) { include '**/*.java' }
     doLast {
         inputs.files.each { source ->
             if (source.getText('UTF-8') =~ /(?m)^import\s+(?:static\s+)?(?:net\.minecraft|net\.neoforged|net\.minecraftforge|net\.fabricmc)\./)

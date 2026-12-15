@@ -7,7 +7,20 @@ import java.util.function.ToDoubleFunction;
 public final class MovementValues {
     public static final double TICKS_PER_SECOND = 20;
     public static final double SLIDE_ENTER_BLOCKS_PER_TICK = 4.317 / TICKS_PER_SECOND;
+    public static final int BULLET_FALL_PROTECTION_TICKS = (int) (5 * TICKS_PER_SECOND);
+    public static final int BULLET_SAFE_FALL_BONUS = defaultBulletFallBonus();
     private final Map<MovementAttribute, Double> values;
+
+    private static int defaultBulletFallBonus() {
+        // Vanilla moves before applying gravity and air drag. Ignore carried momentum and server overrides.
+        var defaults = new MovementValues(MovementAttribute::defaultValue);
+        double height = 0;
+        for (double vy = defaults.bulletJumpPerTick() + defaults.bulletLiftPerTick(); vy > 0; vy = (vy - 0.08) * 0.98F) {
+            height += vy;
+        }
+        int vanillaSafeDistance = 3;
+        return Math.max(0, (int) Math.ceil(height) - vanillaSafeDistance);
+    }
 
     public MovementValues(ToDoubleFunction<MovementAttribute> reader) {
         EnumMap<MovementAttribute, Double> copy = new EnumMap<>(MovementAttribute.class);

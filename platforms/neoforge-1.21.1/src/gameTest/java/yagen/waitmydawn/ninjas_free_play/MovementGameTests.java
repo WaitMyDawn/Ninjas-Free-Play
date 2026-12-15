@@ -225,7 +225,7 @@ public final class MovementGameTests {
             player.tickCount=tick;
             player.travel(Vec3.ZERO);
         }
-        helper.assertTrue(player.getZ()-start > 3.3 && player.getZ()-start < 3.7,
+        helper.assertTrue(Math.abs(player.getZ() - start - 6 * values.rollPerTick()) < 1e-5,
                 "Six roll ticks must keep moving instead of collapsing under ordinary walking friction");
         helper.assertTrue(player.level().noCollision(player,player.getBoundingBox().deflate(1e-7)), "Roll drive must use collision-resolved movement");
         helper.succeed();
@@ -274,7 +274,7 @@ public final class MovementGameTests {
             player.setPos(helper.absoluteVec(new Vec3(2.5,12,2.5)));
             player.setOnGround(false);
             helper.assertTrue(player.level().noCollision(player,player.getBoundingBox()),"Air-momentum fixture requires an unobstructed initial volume");
-            player.setDeltaMovement(0.25,0.42,1.1);
+            player.setDeltaMovement(0.25,0.42,1.5);
             var controller=MovementPhysics.controller(player);
             controller.accept(new MovementInput(0,false,false,0,0,true,true,input[0],input[1]),
                     true,false,true,true,0,NAttributes.read(player));
@@ -284,7 +284,7 @@ public final class MovementGameTests {
                 player.tickCount=tick;
                 player.travel(Vec3.ZERO);
                 Vec3 velocity=player.getDeltaMovement();
-                helper.assertTrue(Math.abs(velocity.x-0.25)<1e-6 && Math.abs(velocity.z-1.1)<1e-6,
+                helper.assertTrue(Math.abs(velocity.x-0.25)<1e-6 && Math.abs(velocity.z-1.5)<1e-6,
                         "Air roll must retain incoming momentum: direction="+input[0]+","+input[1]+", tick="+tick+", velocity="+velocity);
             }
             double expectedY=((0.42-0.08)*0.98-0.08)*0.98;

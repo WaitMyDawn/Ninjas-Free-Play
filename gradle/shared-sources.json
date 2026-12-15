@@ -1,0 +1,254 @@
+[
+  {
+    "sourceSet": "gameTest",
+    "tree": "fabric",
+    "owner": "fabric-26.3",
+    "targets": [
+      "fabric-1.21.11",
+      "fabric-26.3",
+      "fabric-26.4"
+    ],
+    "files": [
+      "BulletCollisionGameTests.java"
+    ]
+  },
+  {
+    "sourceSet": "gameTest",
+    "tree": "fabric",
+    "owner": "fabric-26.3",
+    "targets": [
+      "fabric-26.3",
+      "fabric-26.4"
+    ],
+    "files": [
+      "ParkourGameTests.java",
+      "RollStepGameTests.java",
+      "smoke/FabricGameplayProbe.java"
+    ]
+  },
+  {
+    "sourceSet": "main",
+    "tree": "fabric",
+    "owner": "fabric-26.3",
+    "targets": [
+      "fabric-1.21.1",
+      "fabric-1.21.11",
+      "fabric-26.3",
+      "fabric-26.4"
+    ],
+    "files": [
+      "api/movement/MovementActionEvent.java",
+      "config/ClientConfigs.java",
+      "config/FabricConfig.java",
+      "config/ServerConfigs.java",
+      "particle/NParticles.java",
+      "particle/WallSparkEvents.java",
+      "player/MovementAccess.java",
+      "player/MovementActionHooks.java",
+      "player/ServerMovementEvents.java"
+    ]
+  },
+  {
+    "sourceSet": "main",
+    "tree": "fabric",
+    "owner": "fabric-26.3",
+    "targets": [
+      "fabric-1.21.11",
+      "fabric-26.3",
+      "fabric-26.4"
+    ],
+    "files": [
+      "api/movement/MovementDamageTags.java",
+      "mixin/AvatarDimensionsMixin.java",
+      "mixin/PlayerMovementMixin.java",
+      "mixin/client/AvatarRenderStateMixin.java",
+      "mixin/client/HumanoidModelMixin.java",
+      "mixin/client/LocalPlayerMovementMixin.java",
+      "mixin/client/ModelPartMixin.java",
+      "mixin/client/PlayerModelMixin.java",
+      "mixin/client/PlayerRendererMixin.java",
+      "network/MovementInputPayload.java",
+      "network/MovementStatePayload.java",
+      "player/MovementAttributeEvents.java",
+      "player/MovementPhysics.java",
+      "render/AnimationPreviewController.java",
+      "render/AnimationResources.java",
+      "render/AvatarAnimationState.java",
+      "render/HandContactResources.java",
+      "render/HandGrounding.java",
+      "render/PlayerAnimationContext.java",
+      "render/RollAnimations.java",
+      "render/WallDashPoseAdapter.java",
+      "render/WallPoseAdapter.java"
+    ]
+  },
+  {
+    "sourceSet": "main",
+    "tree": "fabric",
+    "owner": "fabric-26.3",
+    "targets": [
+      "fabric-26.3",
+      "fabric-26.4"
+    ],
+    "files": [
+      "NinjasFreePlay.java",
+      "api/attribute/NAttributes.java",
+      "camera/client/ShoulderCamera.java",
+      "mixin/LivingEntityMovementMixin.java",
+      "mixin/client/CameraMixin.java",
+      "mixin/client/PerspectiveMixin.java",
+      "mixin/client/ShoulderCrosshairMixin.java",
+      "mixin/client/ShoulderRendererMixin.java",
+      "network/NetworkHandler.java",
+      "particle/WallSparkParticle.java",
+      "player/ClientMovementEvents.java",
+      "player/KeyMappings.java",
+      "player/ParkourCombat.java",
+      "render/LimbMeshRenderer.java",
+      "render/MovementAnimations.java",
+      "render/PlayerPoseAdapter.java",
+      "setup/ClientSetupEvents.java"
+    ]
+  },
+  {
+    "sourceSet": "main",
+    "tree": "legacy",
+    "owner": "fabric-1.21.1",
+    "targets": [
+      "fabric-1.21.1",
+      "fabric-1.21.11"
+    ],
+    "files": [
+      "api/attribute/NAttributes.java",
+      "camera/client/ViewCommands.java",
+      "network/NetworkHandler.java"
+    ]
+  },
+  {
+    "sourceSet": "main",
+    "tree": "legacy",
+    "owner": "fabric-1.21.1",
+    "targets": [
+      "fabric-1.21.1",
+      "forge-1.20.1"
+    ],
+    "files": [
+      "mixin/client/CameraMixin.java"
+    ]
+  },
+  {
+    "sourceSet": "main",
+    "tree": "minecraft",
+    "owner": "neoforge-1.21.1",
+    "targets": [
+      "fabric-1.21.1",
+      "fabric-1.21.11",
+      "fabric-26.3",
+      "fabric-26.4",
+      "forge-1.20.1",
+      "neoforge-1.21.1"
+    ],
+    "files": [
+      "api/movement/ContactDamageContext.java",
+      "api/movement/MovementApi.java",
+      "camera/CameraCollision.java",
+      "camera/CameraTargeting.java",
+      "camera/client/CameraAccess.java",
+      "mixin/ContactCollisionMixin.java",
+      "mixin/client/CubeAccessor.java",
+      "mixin/client/LivingEntityInputAccessor.java",
+      "mixin/client/ShoulderMouseMixin.java",
+      "player/MovementCollisionAccess.java",
+      "player/RollClearance.java",
+      "render/BendablePart.java",
+      "render/PlayerAnimations.java"
+    ]
+  },
+  {
+    "sourceSet": "main",
+    "tree": "minecraft",
+    "owner": "neoforge-1.21.1",
+    "targets": [
+      "fabric-1.21.1",
+      "fabric-1.21.11",
+      "fabric-26.3",
+      "fabric-26.4",
+      "neoforge-1.21.1"
+    ],
+    "files": [
+      "mixin/EntityCollisionAccessor.java",
+      "mixin/ServerMovementGuardMixin.java",
+      "player/ParkourPhysics.java",
+      "player/ParkourRuntime.java",
+      "player/WallProbe.java"
+    ]
+  },
+  {
+    "sourceSet": "main",
+    "tree": "minecraft",
+    "owner": "neoforge-1.21.1",
+    "targets": [
+      "fabric-1.21.1",
+      "fabric-1.21.11",
+      "forge-1.20.1",
+      "neoforge-1.21.1"
+    ],
+    "files": [
+      "mixin/client/PerspectiveMixin.java"
+    ]
+  },
+  {
+    "sourceSet": "main",
+    "tree": "minecraft",
+    "owner": "neoforge-1.21.1",
+    "targets": [
+      "fabric-1.21.1",
+      "forge-1.20.1",
+      "neoforge-1.21.1"
+    ],
+    "files": [
+      "mixin/client/HumanoidModelMixin.java",
+      "mixin/client/PlayerModelMixin.java",
+      "mixin/client/PlayerRendererMixin.java",
+      "particle/WallSparkParticle.java",
+      "render/PlayerAnimationContext.java"
+    ]
+  },
+  {
+    "sourceSet": "main",
+    "tree": "minecraft",
+    "owner": "neoforge-1.21.1",
+    "targets": [
+      "fabric-1.21.1",
+      "neoforge-1.21.1"
+    ],
+    "files": [
+      "api/movement/MovementDamageTags.java",
+      "mixin/client/ModelPartMixin.java",
+      "mixin/client/ShoulderCrosshairMixin.java",
+      "mixin/client/ShoulderRendererMixin.java",
+      "render/AnimationPreviewController.java",
+      "render/HandGrounding.java",
+      "render/LimbMeshRenderer.java",
+      "render/PlayerPoseAdapter.java",
+      "render/RollAnimations.java",
+      "render/WallDashPoseAdapter.java",
+      "render/WallPoseAdapter.java"
+    ]
+  },
+  {
+    "sourceSet": "main",
+    "tree": "minecraft",
+    "owner": "neoforge-1.21.1",
+    "targets": [
+      "forge-1.20.1",
+      "neoforge-1.21.1"
+    ],
+    "files": [
+      "mixin/client/LocalPlayerMovementMixin.java",
+      "player/MovementAccess.java",
+      "render/AnimationResources.java",
+      "render/HandContactResources.java"
+    ]
+  }
+]

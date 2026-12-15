@@ -52,12 +52,42 @@ class SlideContinuityTest {
         assertEquals(ParkourMode.NONE, observer.parkour().mode());
     }
 
+    @Test void serverFirstLandingOnlyBoostsAnUnconsumedAndStillActiveSlide() {
+        var session = new MovementSession();
+        session.accept(input(0, true), true, false, true, true, 0, VALUES, frame(.4));
+        var pending = session.snapshot(0);
+        session.update(true, true, true, 1, VALUES, frame(.4));
+        var landed = session.snapshot(1);
+        assertTrue(SlidePrediction.serverLandedFirst(false, landed, pending.parkour()));
+        assertFalse(SlidePrediction.serverLandedFirst(true, landed, pending.parkour()));
+        assertFalse(SlidePrediction.serverLandedFirst(false, landed, landed.parkour()));
+        assertFalse(SlidePrediction.serverLandedFirst(false, pending, pending.parkour()));
+        assertTrue(SlidePrediction.sameSlide(landed.parkour(), session.snapshot(2).parkour()));
+        session.accept(input(1, false), true, true, true, true, 2, VALUES, frame(.4));
+        assertFalse(SlidePrediction.sameSlide(landed.parkour(), session.snapshot(2).parkour()));
+        session.accept(input(2, true), true, true, true, true, 3, VALUES, frame(.4));
+        assertFalse(SlidePrediction.sameSlide(landed.parkour(), session.snapshot(3).parkour()));
+    }
+
+    @Test void legacyWalkingSpeedQualifiesOnEntryAndLandingButSlowerTravelDoesNot() {
+        double steadyWalk = .098 / (1 - .6 * .91);
+        for (double speed : new double[]{steadyWalk, .21569}) {
+            var walk = new MovementSession();
+            var start = walk.accept(input(0, true), true, true, true, true, 0, VALUES, frame(speed));
+            assertEquals(speed == steadyWalk, start.slideStarted());
+            var kick = new MovementSession();
+            kick.accept(input(0, true), true, false, true, true, 0, VALUES, frame(.4));
+            kick.update(true, true, true, 1, VALUES, frame(speed));
+            assertEquals(speed == steadyWalk, kick.parkour().mode() == ParkourMode.SLIDE);
+        }
+    }
+
     @Test void landingNeedsEntrySpeedRatherThanTheLowerContinuationThreshold() {
         for (double speed : new double[]{0, .15, .2, .21585, .6}) {
             var session = new MovementSession();
             session.accept(input(0, true), true, false, true, true, 0, VALUES, frame(.4));
             session.update(true, true, true, 1, VALUES, frame(speed));
-            assertEquals(speed + 1e-4 >= MovementValues.SLIDE_ENTER_BLOCKS_PER_TICK ? ParkourMode.SLIDE : ParkourMode.NONE,
+            assertEquals(speed >= .2157 ? ParkourMode.SLIDE : ParkourMode.NONE,
                     session.parkour().mode());
         }
     }

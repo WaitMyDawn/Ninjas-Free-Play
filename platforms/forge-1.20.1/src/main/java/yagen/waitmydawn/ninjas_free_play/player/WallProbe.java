@@ -17,7 +17,7 @@ public final class WallProbe {
         double scale = player.getScale(), reach = 0.45 * scale;
         double half = player.getBbWidth() / 2, height = player.getDimensions(Pose.STANDING).height;
         AABB area = new AABB(player.getX() - half - reach, player.getY() + 0.02 * scale, player.getZ() - half - reach,
-                player.getX() + half + reach, player.getY() + height * 0.76, player.getZ() + half + reach);
+                player.getX() + half + reach, player.getY() + Math.max(height * 0.76, 1.01), player.getZ() + half + reach);
         List<AABB> boxes = new ArrayList<>();
         for (var shape : player.level().getBlockCollisions(player, area)) {
             boxes.addAll(shape.toAabbs());
@@ -35,17 +35,15 @@ public final class WallProbe {
                 double distance = (plane - center) * sign - half;
                 if (distance < -1e-5 || distance > reach) continue;
                 List<WallCoverage.Rectangle> faces = new ArrayList<>();
-                boolean waist = false;
                 for (AABB box : boxes) {
                     double face = dx != 0 ? (dx > 0 ? box.minX : box.maxX) : (dz > 0 ? box.minZ : box.maxZ);
                     if (Math.abs(face - plane) > 1e-6) continue;
                     double left = dx != 0 ? box.minZ : box.minX, right = dx != 0 ? box.maxZ : box.maxX;
                     faces.add(new WallCoverage.Rectangle(left, right, box.minY, box.maxY));
-                    waist |= left <= tangent && right >= tangent && box.minY <= player.getY() + height * 0.45 && box.maxY >= player.getY() + height * 0.45;
                 }
+                if (!WallCoverage.supportsDash(faces, tangent, player.getY(), player.getY() + height * 0.45)) continue;
                 boolean latch = WallCoverage.covers(faces, tangent - half * 0.8, tangent + half * 0.8,
                         player.getY() + 0.02 * scale, player.getY() + height * 0.75);
-                if (!waist && !latch) continue;
                 double preference = distance + 0.01 * scale * (1 + player.getLookAngle().x * (-dx) + player.getLookAngle().z * (-dz));
                 if (preference < score) {
                     score = preference;

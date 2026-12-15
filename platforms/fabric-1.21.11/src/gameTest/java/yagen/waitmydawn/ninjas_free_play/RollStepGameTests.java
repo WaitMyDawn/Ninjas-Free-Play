@@ -37,7 +37,8 @@ public final class RollStepGameTests {
             helper.setBlock(direction[2],2,direction[3],Blocks.STONE_SLAB.defaultBlockState().setValue(SlabBlock.TYPE,SlabType.BOTTOM));
             start(helper,player,direction[0],direction[1]);player.travel(Vec3.ZERO);
             helper.assertTrue(Math.abs(player.getY()-start.y-.5)<1e-5,"Native stepping must raise the feet onto the half block");
-            helper.assertTrue(player.position().subtract(start).horizontalDistance()>.5,"A half block must not discard roll momentum");
+            helper.assertTrue(Math.abs(player.position().subtract(start).horizontalDistance() - NAttributes.read(player).rollPerTick()) < 1e-5,
+                    "A half block must preserve the full configured roll speed");
             helper.assertTrue(MovementPhysics.controller(player).posture().rolling(0),"The flip must continue after stepping");
             helper.assertTrue(Math.abs(player.getBbHeight()-1.8)<1e-5,"Side/back flips must retain standing collision height");
             helper.assertTrue(player.level().noCollision(player,player.getBoundingBox().deflate(1e-6)),"Step resolution must not penetrate the obstacle");

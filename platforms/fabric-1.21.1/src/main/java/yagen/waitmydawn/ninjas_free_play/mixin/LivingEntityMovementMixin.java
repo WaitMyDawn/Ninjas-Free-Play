@@ -3,6 +3,7 @@ package yagen.waitmydawn.ninjas_free_play.mixin;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.damagesource.DamageSource;
+import com.llamalad7.mixinextras.sugar.Local;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
@@ -25,6 +26,20 @@ import yagen.waitmydawn.ninjas_free_play.player.ParkourPhysics;
 
 @Mixin(LivingEntity.class)
 public abstract class LivingEntityMovementMixin {
+    @ModifyVariable(method = "calculateFallDamage", at = @At("HEAD"), argsOnly = true, ordinal = 0)
+    private float ninjas$bulletFallDistance(float distance) {
+        if (!((Object) this instanceof Player player)) return distance;
+        int bonus = MovementPhysics.controller(player).bulletSafeFallBonus(player.tickCount);
+        return bonus == 0 ? distance : Math.max(0, distance - bonus);
+    }
+
+    @Inject(method = "checkFallDamage", at = @At("RETURN"))
+    private void ninjas$finishLanding(CallbackInfo ci, @Local(argsOnly = true) boolean landed) {
+        if (landed && (Object) this instanceof Player player) {
+            MovementPhysics.controller(player).endBulletFallProtection();
+        }
+    }
+
     @Unique
     private double ninjas$rollFriction = 1;
     @Unique

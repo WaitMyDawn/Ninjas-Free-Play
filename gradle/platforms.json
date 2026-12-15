@@ -1,0 +1,32 @@
+{
+  "NeoForge": {
+    "directory": "neoforge-1.21.1",
+    "javaVersion": 21,
+    "loom": false
+  },
+  "Forge": {
+    "directory": "forge-1.20.1",
+    "javaVersion": 17,
+    "loom": false
+  },
+  "Fabric": {
+    "directory": "fabric-1.21.1",
+    "javaVersion": 21,
+    "loom": true
+  },
+  "Fabric12111": {
+    "directory": "fabric-1.21.11",
+    "javaVersion": 21,
+    "loom": true
+  },
+  "Fabric263": {
+    "directory": "fabric-26.3",
+    "javaVersion": 25,
+    "loom": true
+  },
+  "Fabric264": {
+    "directory": "fabric-26.4",
+    "javaVersion": 25,
+    "loom": true
+  }
+}

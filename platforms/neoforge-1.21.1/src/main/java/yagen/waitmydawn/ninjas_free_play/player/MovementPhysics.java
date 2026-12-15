@@ -103,17 +103,27 @@ public final class MovementPhysics {
     }
 
     public static void applyRoll(Player player) {
-        driveRoll(player);
+        driveRoll(player, controller(player).posture().takeAirImpulse(player.tickCount));
         player.hasImpulse = true;
     }
 
     public static void driveRoll(Player player) {
+        driveRoll(player, false);
+    }
+
+    private static void driveRoll(Player player, boolean airLaunch) {
         var posture = controller(player).posture();
         if (!eligible(player) || !posture.rolling(player.tickCount)) return;
         var state = posture.snapshot(player.tickCount);
         Vec3 motion = player.getDeltaMovement();
         double phase = state.rollDuration() == 0 ? 1 : state.rollAge() / (double) state.rollDuration();
-        var driven = RollDrive.sustain(motion.x, motion.z, state.rollYaw(), state.rollSpeed(), phase);
+        RollDrive.Velocity driven;
+        if (airLaunch) {
+            var frame = ParkourPhysics.frame(player, false);
+            driven = RollDrive.launchAir(frame.velocityX(), frame.velocityZ(), state.rollYaw(), state.rollSpeed());
+        } else {
+            driven = RollDrive.sustain(motion.x, motion.z, state.rollYaw(), state.rollSpeed(), phase);
+        }
         Vec3 resolved = null;
         if (state.rollKind() != RollKind.FORWARD) {
             resolved = ((MovementCollisionAccess) player).ninjas$resolveMovement(new Vec3(driven.x(), motion.y, driven.z()));

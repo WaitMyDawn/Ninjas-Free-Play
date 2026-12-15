@@ -17,7 +17,6 @@ def commonProject = project(':common')
 evaluationDependsOn(':common')
 sourceSets.main.compileClasspath += commonProject.sourceSets.main.output.classesDirs
 sourceSets.main.output.classesDirs.from(commonProject.sourceSets.main.output.classesDirs)
-sourceSets.main.resources.srcDir commonProject.sourceSets.main.output.resourcesDir
 sourceSets {
     gameTest {
         compileClasspath += sourceSets.main.output + sourceSets.main.compileClasspath
@@ -25,7 +24,10 @@ sourceSets {
     }
 }
 tasks.named('compileJava') { dependsOn commonProject.tasks.named('compileJava') }
-tasks.named('processResources') { dependsOn commonProject.tasks.named('processResources') }
+tasks.named('processResources') {
+    dependsOn commonProject.tasks.named('processResources')
+    from commonProject.sourceSets.main.output.resourcesDir
+}
 minecraft {
     mappings channel: 'official', version: minecraft_version
     copyIdeResources = true
@@ -74,6 +76,7 @@ tasks.named('jar') {
     manifest.attributes 'MixinConfigs': 'ninjas_free_play.movement.mixins.json,ninjas_free_play.mixins.json'
 }
 tasks.named('jarJar') {
+    from file('../../LICENSE.md')
     archiveClassifier = ''
     manifest.attributes 'MixinConfigs': 'ninjas_free_play.movement.mixins.json,ninjas_free_play.mixins.json'
     finalizedBy 'reobfJarJar'
@@ -81,3 +84,5 @@ tasks.named('jarJar') {
 tasks.named('build') { dependsOn 'jarJar' }
 tasks.named('check') { dependsOn commonProject.tasks.named('check') }
 tasks.register('generateAnimations') { dependsOn commonProject.tasks.named('generateAnimations') }
+
+apply from: '../../gradle/shared-sources.gradle'

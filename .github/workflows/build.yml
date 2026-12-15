@@ -30,6 +30,10 @@ jobs:
             java: '25'
             loader: '0.20.1'
             loaderProperty: fabric_loader_version
+          - platform: fabric-26.4
+            java: '25'
+            loader: '0.20.1'
+            loaderProperty: fabric_loader_version
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -62,3 +66,5 @@ jobs:
             platforms/${{ matrix.platform }}/build/reports/
             platforms/${{ matrix.platform }}/build/shared/common/test-results/
             platforms/${{ matrix.platform }}/run/gameTestServer/logs/latest.log
+            platforms/${{ matrix.platform }}/run/gameTestServer/crash-reports/
+            platforms/${{ matrix.platform }}/run/gameTestServer/hs_err_pid*.log

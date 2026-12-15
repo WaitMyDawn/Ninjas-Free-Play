@@ -3,16 +3,21 @@ import org.gradle.api.services.BuildServiceParameters
 
 plugins { id 'jvm-toolchains' }
 
-abstract class LoomCacheAccess implements BuildService<BuildServiceParameters.None> {}
+abstract class BuildAccess implements BuildService<BuildServiceParameters.None> {}
 
 def windows = System.getProperty('os.name').toLowerCase().contains('windows')
-def loomCache = gradle.sharedServices.registerIfAbsent('fabricLoomCache', LoomCacheAccess) {
+def loomCache = gradle.sharedServices.registerIfAbsent('fabricLoomCache', BuildAccess) {
     // The remapped Fabric builds resolve layered mappings through the same Gradle user cache.
     maxParallelUsages = 1
 }
 
 def platformTask = { String name, String platform, int javaVersion, String task, boolean loom ->
+    // Independent wrappers must not modify the same build tree concurrently.
+    def workspace = gradle.sharedServices.registerIfAbsent("workspace-${platform}", BuildAccess) {
+        maxParallelUsages = 1
+    }
     tasks.register(name, Exec) {
+        usesService(workspace)
         if (loom) usesService(loomCache)
         def launcher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(javaVersion) }
         environment 'JAVA_HOME', launcher.get().metadata.installationPath.asFile.absolutePath
@@ -24,21 +29,22 @@ def platformTask = { String name, String platform, int javaVersion, String task,
         if (installations) args "-Porg.gradle.java.installations.paths=${installations}"
     }
 }
-def platforms = [
-    NeoForge: [directory: 'neoforge-1.21.1', javaVersion: 21],
-    Forge: [directory: 'forge-1.20.1', javaVersion: 17],
-    Fabric: [directory: 'fabric-1.21.1', javaVersion: 21, loom: true],
-    Fabric12111: [directory: 'fabric-1.21.11', javaVersion: 21, loom: true],
-    Fabric263: [directory: 'fabric-26.3', javaVersion: 25, loom: true]
-]
+def platforms = new groovy.json.JsonSlurper().parse(file('gradle/platforms.json'))
 def platformTasks = { String action ->
     platforms.collect { suffix, target ->
         platformTask("${action}${suffix}", target.directory, target.javaVersion, action, target.loom == true)
     }
 }
+def preparations = platformTasks('prepareIdea')
+tasks.register('prepareIdea') { dependsOn preparations }
 def builds = platformTasks('build')
 def checks = platformTasks('check')
 def cleans = platformTasks('clean')
+platforms.keySet().each { suffix ->
+    tasks.named("prepareIdea${suffix}") { mustRunAfter "clean${suffix}" }
+    tasks.named("build${suffix}") { mustRunAfter "clean${suffix}", "prepareIdea${suffix}" }
+    tasks.named("check${suffix}") { mustRunAfter "clean${suffix}", "prepareIdea${suffix}" }
+}
 
 platformTask('generateAnimations', 'neoforge-1.21.1', 21, ':common:generateAnimations', false)
 platformTask('verifyAnimationCore', 'neoforge-1.21.1', 21, 'verifyAnimationCore', false)
@@ -51,6 +57,19 @@ def collectReleaseJars = tasks.register('collectReleaseJars', Sync) {
     dependsOn builds
     from releaseJars
     into releaseDirectory
+    inputs.files releaseJars
+    doFirst {
+        releaseJars.each { jar ->
+            if (!jar.asFile.isFile()) throw new GradleException("Missing platform artifact: $jar")
+        }
+    }
+    doLast {
+        releaseJars.each { jar ->
+            def copy = releaseDirectory.get().file(jar.asFile.name).asFile
+            if (java.nio.file.Files.mismatch(jar.asFile.toPath(), copy.toPath()) != -1L)
+                throw new GradleException("Release copy differs from $jar")
+        }
+    }
 }
 
 tasks.register('build') { dependsOn collectReleaseJars }

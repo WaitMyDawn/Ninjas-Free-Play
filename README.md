@@ -80,7 +80,7 @@ These are the default controls. You can rebind them in Minecraft's Controls menu
 | Roll | Press **Caps Lock** | Roll forward, or use **A**, **D**, or **S** to choose a side flip or backward handspring. Available on the ground and in the air. |
 | Aim glide | Hold **Right Mouse Button** in the air | Keep moving while slowing your fall. You can still use bows, shields, food, and other items. |
 | Wall latch | Hold **Right Mouse Button** in the air beside a wall | Plant your feet against the wall and hold your position, leaving your hands free to use items. |
-| Wall dash | While airborne beside a wall, press **Space** again | Kick up, along, or away from the wall. Keep holding Space after the first wall dash to continue dashing. |
+| Wall dash | While airborne beside a wall, press **Space** again | Kick up, along, or away from the wall. One-block ledges won't trigger a dash. Hold Space after the first dash to keep going. |
 | Flying kick | Press **C** while moving fast enough in the air | Kick along your movement direction, damaging targets and transferring your momentum into knockback. |
 
 ### Jumps and momentum
@@ -89,7 +89,7 @@ You have **two jumps** by default. Bullet jumps use the same jump allowance, wit
 
 Slides start at ordinary walking speed; sprinting isn't required. The initial slide boost is **1.5x** by default. Taking damage or being knocked briefly into the air won't cancel your slide. Release **C** to stop. Rolling carries your existing momentum, so you can roll straight out of a fast bullet jump.
 
-Air rolls don't use a jump, but you get one air roll before landing. Forward rolls keep you low; side flips and backward handsprings need more headroom.
+You get one air roll before landing, and it doesn't cost a jump. Try a bullet jump, hold right-click to glide, then roll forward for an extra burst of speed. Keep holding right-click to carry that speed into the rest of your glide. Forward rolls keep you low, while side flips and backward handsprings need more headroom.
 
 ### Working the walls
 
@@ -114,7 +114,9 @@ Aim glide and wall latch share **4 seconds** of airtime by default. Switching be
 
 You can glide during a roll or flying kick. Starting a glide during a bullet jump ends the bullet-jump animation while keeping your momentum.
 
-Wall latches and wall dashes reset the fall distance you've built up. Landing while gliding or rolling reduces fall damage by **75%**.
+A bullet jump adds **7 blocks** to your safe fall distance, bringing it to **10 blocks** by default. The bonus lasts until your first landing or **5 seconds**, whichever comes first.
+
+Wall latches and wall dashes reset the fall distance you've built up. Land while gliding or rolling to reduce any remaining fall damage by **75%**.
 
 ### Flying kicks
 
@@ -197,15 +199,20 @@ For **Minecraft 1.21.1** with **NeoForge 21.1.235 or newer**. Put the mod in the
 
 Forge 1.20.1 (47.3.22+) is available as an experimental port with the same movement and camera controls.
 
-Fabric ports are available for Minecraft 1.21.1, 1.21.11, and 26.3. Install the mod JAR for your Minecraft version on both the client and server with Fabric Loader 0.20.1 or newer and the matching Fabric API.
+Fabric ports are available for Minecraft 1.21.1, 1.21.11, 26.3, and 26.4. Install the mod JAR for your Minecraft version on both the client and server with Fabric Loader 0.20.1 or newer and the matching Fabric API.
 
 | Minecraft | Fabric API | Java |
 | --- | --- | --- |
 | 1.21.1 | 0.116.17+1.21.1 | 21 |
 | 1.21.11 | 0.141.6+1.21.11 | 21 |
 | 26.3 | 0.165.2+26.3 | 25 |
+| 26.4 | 0.169.3+26.4 | 25 |
 
 Camera and animation settings are in `config/ninjas_free_play/ninjas_free_play-client.toml`. Movement defaults are in `ninjas_free_play-server.toml` under the same configuration folder, or the world's `serverconfig/ninjas_free_play` folder when overridden per world. Server settings control jump counts, movement strength, slide friction, airtime, and flying-kick damage and knockback.
+
+## Changelog
+
+See the [version history](docs/changelog/).
 
 ## License
 

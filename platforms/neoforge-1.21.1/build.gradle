@@ -14,10 +14,13 @@ evaluationDependsOn(':common')
 // Keep shared classes in the same development mod roots and final JAR, rather than a second runtime mod.
 sourceSets.main.compileClasspath += commonProject.sourceSets.main.output.classesDirs
 sourceSets.main.output.classesDirs.from(commonProject.sourceSets.main.output.classesDirs)
-sourceSets.main.resources.srcDirs 'src/generated/resources', commonProject.sourceSets.main.output.resourcesDir
+sourceSets.main.resources.srcDirs 'src/generated/resources'
 sourceSets.main.resources.exclude '**/*.bbmodel', '**/.cache/**'
 tasks.named('compileJava') { dependsOn commonProject.tasks.named('compileJava') }
-tasks.named('processResources') { dependsOn commonProject.tasks.named('processResources') }
+tasks.named('processResources') {
+    dependsOn commonProject.tasks.named('processResources')
+    from commonProject.sourceSets.main.output.resourcesDir
+}
 sourceSets {
     gameTest {
         compileClasspath += sourceSets.main.output + sourceSets.main.compileClasspath
@@ -63,3 +66,5 @@ publishing {
     repositories { maven { url = layout.projectDirectory.dir('repo') } }
 }
 idea { module { downloadSources = true; downloadJavadoc = true } }
+
+apply from: '../../gradle/shared-sources.gradle'

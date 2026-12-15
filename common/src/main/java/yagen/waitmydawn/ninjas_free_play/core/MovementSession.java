@@ -14,6 +14,19 @@ public final class MovementSession {
     private final PostureController posture = new PostureController();
     private final ParkourController parkour = new ParkourController();
     private long lastInputTick;
+    // Fall damage is settled by the server, independently of predicted animation and jump resources.
+    private long bulletLaunchTick = Long.MIN_VALUE;
+
+    public int bulletSafeFallBonus(long tick) {
+        long age = tick - bulletLaunchTick;
+        return age >= 0 && age < MovementValues.BULLET_FALL_PROTECTION_TICKS ? MovementValues.BULLET_SAFE_FALL_BONUS : 0;
+    }
+
+    // The server can observe ground contact before the movement packet settles fall damage.
+    // Only the completed landing check (including harmless landings) or invalidation ends the bonus early.
+    public void endBulletFallProtection() {
+        bulletLaunchTick = Long.MIN_VALUE;
+    }
 
     public PostureController posture() {
         return posture;
@@ -51,6 +64,7 @@ public final class MovementSession {
         jumps.observe(eligible, grounded);
         posture.observe(eligible, grounded, canStand, tick);
         if (!eligible) {
+            endBulletFallProtection();
             parkour.stop(tick);
             parkour.slideMomentum().reset();
         }
@@ -76,6 +90,8 @@ public final class MovementSession {
         // Sprint cancels the compact posture, not the crouch-key intent used by jump combinations.
         var filtered = new MovementInput(input.sequence(), input.crouch(), input.jump(), input.yaw(), input.pitch());
         var decision = jumps.accept(filtered, eligible, grounded, tick, values, wallJump);
+        if (!eligible) endBulletFallProtection();
+        if (decision.jump() == JumpKind.BULLET) bulletLaunchTick = tick;
         if (decision.jump() == JumpKind.WALL) parkour.wallJump(tick, values, WallDashPlan.resolve(input, frame.wall()));
         parkour.input(input, eligible, grounded, posture.rolling(tick), decision.jump() != JumpKind.NONE, tick, values, frame, resources());
         retireReplacedBullet(tick);

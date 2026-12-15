@@ -138,14 +138,72 @@ public final class ParkourGameTests {
         helper.succeed();
     }
     @GameTest(template="empty")
-    public static void latchRejectsOneBlockAndAcceptsTheContinuousLowerBodySurface(GameTestHelper helper) {
-        var player=air(helper);wall(helper,false);
-        helper.assertTrue(WallProbe.find(player).present()&&!WallProbe.find(player).latchable(),"A single protruding block can be dashed from but cannot support a latch");
-        wall(helper,true);
-        var full=WallProbe.find(player);
-        helper.assertTrue(full.latchable()&&full.z()==-1,"A continuous lower-body wall must support a latch with the outward normal");
-        helper.setBlock(2,13,3,Blocks.AIR);
-        helper.assertFalse(WallProbe.find(player).latchable(),"A gap in the required vertical coverage must invalidate attachment");
+    public static void bulletGlideRollAddsOneImpulseAndKeepsGliding(GameTestHelper helper) {
+        var player = air(helper);
+        helper.setBlock(2, 11, 2, Blocks.STONE);
+        player.setOnGround(true);
+        player.setDeltaMovement(0, -.0784, 0);
+        var controller = MovementPhysics.controller(player);
+        var values = NAttributes.read(player);
+        var jump = new MovementInput(0, true, true, 0, -30);
+        var launch = controller.accept(jump, true, MovementPhysics.grounded(player), true, 0, values);
+        helper.assertTrue(launch.jump() == JumpKind.BULLET, "The chain must start with a bullet jump");
+        MovementPhysics.applyCrouch(player);
+        MovementPhysics.applyJump(player, launch.jump(), jump, values);
+        player.aiStep();
+        player.tickCount = 1;
+        controller.accept(input(1, false, false, true), true, false, true, 1, values);
+        MovementPhysics.applyCrouch(player);
+        player.aiStep();
+        Vec3 before = player.getDeltaMovement();
+        helper.assertTrue(controller.parkour().gliding() && before.z > .7, "The glide must carry the launch");
+        player.tickCount = 2;
+        var roll = new MovementInput(2, false, false, 0, 0, true, false, 0, 1, true);
+        var start = controller.accept(roll, true, false, true, 2, values);
+        helper.assertTrue(start.rollStarted(), "A glide must allow an airborne forward roll");
+        MovementPhysics.applyCrouch(player);
+        MovementPhysics.applyRoll(player);
+        helper.assertTrue(player.getDeltaMovement().y == before.y, "Rolling must leave vertical momentum intact");
+        double expected = before.z + values.rollPerTick();
+        MovementPhysics.applyRoll(player);
+        for (int step = 0; step <= values.rollTicks(); step++) {
+            player.tickCount = 2 + step;
+            player.aiStep();
+            helper.assertTrue(controller.parkour().gliding() && Math.abs(player.getDeltaMovement().z - expected) < 1e-5,
+                    "Glide must retain a single roll boost through recovery, step=" + step + ", motion=" + player.getDeltaMovement());
+        }
+        helper.assertTrue(!controller.posture().rolling(player.tickCount) && controller.resources().jumpsUsed() == 1
+                        && controller.resources().assistedSecondsUsed() > .6,
+                "Roll recovery must not spend a jump or reset glide time");
+        helper.succeed();
+    }
+
+    @GameTest(template="empty")
+    public static void oneBlockLedgeKeepsAirJumpAndCannotRefreshResources(GameTestHelper helper) {
+        var player = air(helper);
+        wall(helper, false);
+        helper.setBlock(2, 11, 2, Blocks.STONE);
+        helper.setBlock(2, 11, 3, Blocks.STONE);
+        player.setPos(player.position().add(0, .1, 0));
+        var frame = ParkourPhysics.frame(player, true);
+        helper.assertFalse(frame.wall().present(), "One block above the floor cannot support a dash or latch");
+        var controller = MovementPhysics.controller(player);
+        var values = NAttributes.read(player);
+        controller.resources().consumeBulletJump(values);
+        controller.resources().consumeAssistedSeconds(values, 1);
+        var result = controller.accept(input(0, false, true, false), true, false, true, true, 0, values, frame);
+        helper.assertTrue(result.jump() == JumpKind.AIR && controller.resources().jumpsUsed() == 2
+                        && controller.resources().bulletJumpUsed() && controller.resources().assistedSecondsUsed() == 1,
+                "A ledge must leave the ordinary air jump and its resource costs intact");
+        controller.accept(input(1, false, false, false), true, false, true, true, 1, values, frame);
+        var spent = controller.accept(input(2, false, true, false), true, false, true, true, 2, values, frame);
+        helper.assertTrue(spent.jump() == JumpKind.NONE, "A ledge cannot grant extra jumps");
+        helper.setBlock(2, 13, 3, Blocks.STONE);
+        var full = WallProbe.find(player);
+        helper.assertTrue(full.latchable() && full.z() == -1, "Two stacked blocks must support a dash and latch");
+        helper.setBlock(2, 13, 3, Blocks.AIR);
+        helper.setBlock(2, 14, 3, Blocks.STONE);
+        helper.assertFalse(WallProbe.find(player).present(), "A gap must break vertical support");
         helper.succeed();
     }
     @GameTest(template="empty")
@@ -323,7 +381,8 @@ public final class ParkourGameTests {
             double before=player.getY();player.travel(Vec3.ZERO);
             helper.assertTrue(controller.parkour().gliding(),"Right-click must activate glide while the primary action continues");
             helper.assertTrue(roll?controller.posture().rolling(0):controller.parkour().mode()==ParkourMode.FLYING_KICK,"Glide must not replace the roll or kick");
-            helper.assertTrue(Math.abs(player.getDeltaMovement().z-.6)<1e-6,"Glide must preserve roll/kick momentum");
+            double expected = .6 + (roll ? NAttributes.read(player).rollPerTick() : 0);
+            helper.assertTrue(Math.abs(player.getDeltaMovement().z - expected) < 1e-6, "Glide must preserve roll/kick momentum");
             helper.assertTrue(Math.abs(before-player.getY()-.12)<1e-6,"The glide descent cap must apply to the real combined travel");
             var payload=new MovementStatePayload(player.getUUID(),controller.snapshot(0),false,Vec3.ZERO);
             var buffer=new FriendlyByteBuf(Unpooled.buffer());
@@ -549,6 +608,46 @@ public final class ParkourGameTests {
         } finally {buffer.release();}
         helper.succeed();
     }
+    @GameTest(template="empty")
+    public static void bulletJumpProtectsOnlyTheFirstLanding(GameTestHelper helper) {
+        helper.setBlock(2, 11, 2, Blocks.STONE);
+        var player = air(helper);
+        var movement = MovementPhysics.controller(player);
+        var values = NAttributes.read(player);
+        var launch = new MovementInput(0, true, true, 0, -90);
+        var jump = movement.accept(launch, true, true, true, player.tickCount, values);
+        MovementPhysics.applyJump(player, jump.jump(), launch, values);
+        helper.assertTrue(Math.abs(player.getDeltaMovement().y - 1.32) < 1e-5, "Unexpected vertical launch speed");
+        movement.observe(true, false, true, player.tickCount + 1);
+        player.tickCount += 30;
+        // ServerPlayer can report contact to the movement tick before processing the landing packet.
+        movement.update(true, true, true, player.tickCount, values, ParkourFrame.EMPTY);
+        helper.assertTrue(movement.bulletSafeFallBonus(player.tickCount) == 7, "Contact must not consume the landing bonus");
+        player.fallDistance = 10;
+        player.move(net.minecraft.world.entity.MoverType.SELF, new Vec3(0, -0.2, 0));
+        helper.assertTrue(player.onGround() && player.getHealth() == 20, "Ten blocks must be safe after a bullet jump");
+        helper.assertTrue(movement.bulletSafeFallBonus(player.tickCount) == 0, "Landing must consume protection");
+        player.causeFallDamage(10, 1, player.damageSources().fall());
+        helper.assertTrue(player.getHealth() == 13, "The next fall must deal normal damage");
+        helper.succeed();
+    }
+
+    @GameTest(template="empty")
+    public static void bulletJumpOnlyReducesExcessFallDamageDuringRollOrGlide(GameTestHelper helper) {
+        for (int mode = 0; mode < 3; mode++) {
+            var player = air(helper);
+            var movement = MovementPhysics.controller(player);
+            var values = NAttributes.read(player);
+            movement.accept(new MovementInput(0, true, true, 0, 0), true, true, true, player.tickCount, values);
+            player.tickCount += 20;
+            var input = new MovementInput(1, false, false, 0, 0, mode == 1, false, 0, 1, mode == 2);
+            movement.accept(input, true, false, true, player.tickCount, values);
+            player.causeFallDamage(18, 1, player.damageSources().fall());
+            helper.assertTrue(player.getHealth() == (mode == 0 ? 12 : 18), "Only excess fall damage should reach roll or glide mitigation");
+        }
+        helper.succeed();
+    }
+
     @GameTest(template="empty")
     public static void rollingAndGlidingReduceFallDamageByExactlySeventyFivePercent(GameTestHelper helper) {
         for(boolean roll:new boolean[]{false,true}) {

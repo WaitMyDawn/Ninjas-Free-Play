@@ -6,6 +6,7 @@ public final class PostureController {
     private boolean crouchCancelled;
     private boolean rollHeld;
     private boolean airRollUsed;
+    private boolean pendingAirImpulse;
     private boolean wasLow;
     private long rollSequence = -1;
     private float rollYaw;
@@ -35,6 +36,13 @@ public final class PostureController {
 
     public void stopRoll(long tick) {
         rollUntil = tick;
+    }
+
+    // Snapshots describe an already launched roll. Only an accepted input can arm a new impulse.
+    public boolean takeAirImpulse(long tick) {
+        if (!pendingAirImpulse || !rolling(tick)) return false;
+        pendingAirImpulse = false;
+        return true;
     }
 
     public void observe(boolean eligible, boolean grounded, boolean canStand, long tick) {
@@ -78,6 +86,7 @@ public final class PostureController {
         rollDuration = values.rollTicks();
         rollUntil = tick + rollDuration;
         cooldownUntil = tick + values.rollCooldownTicks();
+        pendingAirImpulse = !grounded;
         if (!grounded) airRollUsed = true;
         blockedLow = false;
         wasLow = rollKind == RollKind.FORWARD;
@@ -95,6 +104,7 @@ public final class PostureController {
     }
 
     public void restore(PostureSnapshot state, long tick) {
+        pendingAirImpulse = false;
         crouching = state.crouching();
         blockedLow = state.blockedLow();
         crouchCancelled = state.crouchCancelled();

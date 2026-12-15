@@ -24,6 +24,20 @@ import yagen.waitmydawn.ninjas_free_play.player.ParkourPhysics;
 
 @Mixin(LivingEntity.class)
 public abstract class LivingEntityMovementMixin {
+    @ModifyVariable(method = "calculateFallDamage", at = @At("HEAD"), argsOnly = true, ordinal = 0)
+    private double ninjas$bulletFallDistance(double distance) {
+        if (!((Object) this instanceof Player player)) return distance;
+        int bonus = MovementPhysics.controller(player).bulletSafeFallBonus(player.tickCount);
+        return bonus == 0 ? distance : Math.max(0, distance - bonus);
+    }
+
+    @Inject(method = "checkFallDamage", at = @At("RETURN"))
+    private void ninjas$finishLanding(CallbackInfo ci, @Local(argsOnly = true) boolean landed) {
+        if (landed && (Object) this instanceof Player player) {
+            MovementPhysics.controller(player).endBulletFallProtection();
+        }
+    }
+
     @Inject(method = "knockback", at = @At("HEAD"), cancellable = true)
     private void ninjas$replaceKickKnockback(double strength, double x, double z, CallbackInfo ci) {
         if (ParkourCombat.ownsDamageKnockback((LivingEntity) (Object) this)) ci.cancel();

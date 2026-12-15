@@ -1,3 +1,7 @@
+def targets = new groovy.json.JsonSlurper().parse(file('../../gradle/platforms.json'))
+ext.nfpTarget = targets.values().find { it.directory == projectDir.name }
+if (!nfpTarget) throw new GradleException("Unregistered platform: $projectDir")
+tasks.register('prepareIdea') { group = 'IDE' }
 def values = new Properties()
 file("${rootDir}/../../gradle.properties").withInputStream { values.load(it) }
 values.each { key, value -> if (key.toString().startsWith('mod_')) ext.set(key.toString(), value) }

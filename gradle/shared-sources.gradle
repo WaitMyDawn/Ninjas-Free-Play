@@ -1,0 +1,56 @@
+apply plugin: 'idea'
+
+def target = projectDir.name
+def groups = new groovy.json.JsonSlurper().parse(file('../../gradle/shared-sources.json'))
+def packagePath = mod_group_id.replace('.', '/')
+def prepare = tasks.named('prepareIdea')
+tasks.named('ideaModule') { dependsOn prepare }
+
+def platforms = new groovy.json.JsonSlurper().parse(file('../../gradle/platforms.json')).values()*.directory
+groups.groupBy { "common/src/${it.sourceSet}/${it.tree}" }.each { path, variants ->
+    def owners = variants*.owner.unique()
+    if (owners.size() != 1 || variants.any { !(it.owner in it.targets) || !platforms.containsAll(it.targets) })
+        throw new GradleException("Invalid owner or platform selection in ${path}")
+    if (owners.first() == target) {
+        def tree = fileTree("../../${path}") { include '**/*.java' }
+        def declared = variants.collectMany { it.files }.collect { "${packagePath}/${it}".toString() } as Set
+        def actual = tree.files.collect { tree.dir.toPath().relativize(it.toPath()).toString().replace('\\', '/') } as Set
+        if (actual != declared)
+            throw new GradleException("Check shared-sources.json for ${path}. Missing ${declared - actual}, unlisted ${actual - declared}")
+    }
+}
+
+// Each editable tree belongs to one IDEA build. Other builds compile local copies
+// against their own loader, mappings and Minecraft classes.
+groups.findAll { target in it.targets }.groupBy { it.sourceSet }.each { name, selected ->
+    def sources = sourceSets.getByName(name).java
+    def relativePaths = new HashSet<String>()
+    selected.each { group ->
+        def tree = file("../../common/src/${name}/${group.tree}")
+        if (group.owner == target) sources.srcDir(tree)
+        group.files.each { path ->
+            if (!relativePaths.add(path) || !new File(tree, "${packagePath}/${path}").isFile() ||
+                    file("src/${name}/java/${packagePath}/${path}").exists())
+                throw new GradleException("Missing or duplicate ${name} source for ${target}: ${path}")
+        }
+    }
+    def imports = selected.findAll { it.owner != target }
+    if (imports) {
+        def sync = tasks.register("syncShared${name.capitalize()}", Sync) {
+            // Gradle ignores extra output files when checking whether a task is up to date.
+            outputs.upToDateWhen { false }
+            duplicatesStrategy = DuplicatesStrategy.FAIL
+            imports.each { group ->
+                from("../../common/src/${name}/${group.tree}") {
+                    include group.files.collect { "${packagePath}/${it}".toString() }
+                }
+            }
+            into layout.buildDirectory.dir("generated/sources/shared/${name}")
+        }
+        sources.srcDir(sync)
+        idea.module.generatedSourceDirs += sync.get().destinationDir
+        prepare.configure { dependsOn sync }
+    }
+}
+
+tasks.named('jar') { from file('../../LICENSE.md') }

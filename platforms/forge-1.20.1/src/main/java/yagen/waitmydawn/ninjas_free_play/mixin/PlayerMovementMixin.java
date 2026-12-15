@@ -8,9 +8,11 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import yagen.waitmydawn.ninjas_free_play.core.MovementSession;
+import yagen.waitmydawn.ninjas_free_play.core.RollDrive;
 import yagen.waitmydawn.ninjas_free_play.core.MovementActionTracker;
 import yagen.waitmydawn.ninjas_free_play.player.MovementAccess;
 import yagen.waitmydawn.ninjas_free_play.player.MovementPhysics;
@@ -57,14 +59,19 @@ public abstract class PlayerMovementMixin implements MovementAccess {
         ninjas$lowHeightRatio = ratio;
     }
 
-    @Inject(method = "travel", at = @At("HEAD"))
-    private void ninjas$rollDrive(Vec3 input, CallbackInfo ci) {
+    @ModifyVariable(method = "travel", at = @At("HEAD"), argsOnly = true)
+    private Vec3 ninjas$rollDrive(Vec3 input) {
         Player player = (Player) (Object) this;
         if (player.isControlledByLocalInstance()) {
             ParkourPhysics.beforeTravel(player);
             MovementPhysics.driveRoll(player);
             ParkourPhysics.captureTravelSpeed(player);
+            if (ninjas$movement.posture().rolling(player.tickCount)) {
+                double scale = RollDrive.inputScale(ninjas$movement.posture().snapshot(player.tickCount));
+                return input.multiply(scale, 1, scale);
+            }
         }
+        return input;
     }
 
     @Inject(method = "travel", at = @At("RETURN"))

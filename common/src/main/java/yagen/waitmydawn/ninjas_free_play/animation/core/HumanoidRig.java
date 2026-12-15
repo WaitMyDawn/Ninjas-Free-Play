@@ -9,6 +9,15 @@ public final class HumanoidRig {
             return position.add(rotation.apply(point));
         }
 
+        public Frame toLocal(Frame model) {
+            Rotation inverse = rotation.inverse();
+            return new Frame(inverse.apply(model.position.add(position.scale(-1))), inverse.multiply(model.rotation));
+        }
+
+        public Frame toModel(Frame local) {
+            return new Frame(transform(local.position), rotation.multiply(local.rotation));
+        }
+
         Frame child(Vector3 bind, BonePose pose) {
             return new Frame(transform(bind.add(pose.position())), rotation.multiply(Rotation.fromEuler(pose.rotation())));
         }

@@ -44,6 +44,11 @@ public final class ParkourController {
         change(ParkourMode.NONE, tick);
     }
 
+    private static boolean reachesSlideSpeed(double speed) {
+        // Legacy ground travel converges to 0.215747 blocks/tick after input and friction rounding.
+        return speed >= MovementValues.SLIDE_ENTER_BLOCKS_PER_TICK - 0.00015;
+    }
+
     public void input(MovementInput input, boolean eligible, boolean grounded, boolean rolling, boolean jumped,
                       long tick, MovementValues values, ParkourFrame frame, AirResources resources) {
         boolean pressed = input.crouch() && !crouch;
@@ -56,7 +61,7 @@ public final class ParkourController {
         }
         if (!crouch) landingSlide = false;
         double entrySpeed = grounded ? frame.speed() : Math.sqrt(frame.speed() * frame.speed() + frame.velocityY() * frame.velocityY());
-        if (!jumped && !rolling && eligible && pressed && entrySpeed + 1e-4 >= MovementValues.SLIDE_ENTER_BLOCKS_PER_TICK
+        if (!jumped && !rolling && eligible && pressed && reachesSlideSpeed(entrySpeed)
                 && (!grounded || input.strafe() != 0 || input.forward() != 0)) {
             change(grounded ? ParkourMode.SLIDE : ParkourMode.FLYING_KICK, tick);
             landingSlide = !grounded;
@@ -79,7 +84,7 @@ public final class ParkourController {
         }
         if (grounded && landingSlide) {
             landingSlide = false;
-            if (crouch && frame.speed() + 1e-4 >= MovementValues.SLIDE_ENTER_BLOCKS_PER_TICK)
+            if (crouch && reachesSlideSpeed(frame.speed()))
                 change(ParkourMode.SLIDE, tick);
         }
         // A knockback lift or a step's support gap must not end a carried slide. Ground speed still ends it naturally.

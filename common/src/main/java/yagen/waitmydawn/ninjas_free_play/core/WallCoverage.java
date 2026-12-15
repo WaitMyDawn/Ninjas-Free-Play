@@ -18,6 +18,30 @@ public final class WallCoverage {
     private WallCoverage() {
     }
 
+    /**
+     * Only the connected section crossing the waist counts. A floor below the feet,
+     * a floating block or a second face across a gap cannot extend a one-block step.
+     */
+    public static boolean supportsDash(List<Rectangle> faces, double center, double feet, double waist) {
+        double bottom = waist, top = waist;
+        boolean extended;
+        do {
+            extended = false;
+            for (var face : faces) {
+                if (center < face.left() || center > face.right()
+                        || face.bottom() > top + 1e-7 || face.top() < bottom - 1e-7) continue;
+                double start = Math.max(feet, face.bottom());
+                if (start < bottom || face.top() > top) {
+                    bottom = Math.min(bottom, start);
+                    top = Math.max(top, face.top());
+                    if (top - bottom > 1 + 1e-7) return true;
+                    extended = true;
+                }
+            }
+        } while (extended);
+        return false;
+    }
+
     public static boolean covers(List<Rectangle> faces, double left, double right, double bottom, double top) {
         if (left >= right || bottom >= top) throw new IllegalArgumentException("Empty wall footprint");
         List<Double> levels = new ArrayList<>();

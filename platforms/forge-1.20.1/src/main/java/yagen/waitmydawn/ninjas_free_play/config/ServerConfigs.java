@@ -15,7 +15,7 @@ public class ServerConfigs {
     static {
         BUILDER.push("MovementAttributeDefaults");
         DEFAULT_SCHEMA = BUILDER.comment("Default-value migration schema; only unchanged legacy defaults are migrated.")
-                .defineInRange("default_schema", 0, 0, 6);
+                .defineInRange("default_schema", 0, 0, MovementAttribute.DEFAULT_SCHEMA);
         for (MovementAttribute definition : MovementAttribute.values()) {
             BUILDER.comment("Default player attribute base; unit: " + definition.unit() + ".");
             DEFAULTS.put(definition, definition.integralDefault()
@@ -32,14 +32,14 @@ public class ServerConfigs {
 
     public static void migrateDefaults() {
         int schema = DEFAULT_SCHEMA.get();
-        if (schema >= 6) return;
+        if (schema >= MovementAttribute.DEFAULT_SCHEMA) return;
         for (MovementAttribute definition : MovementAttribute.values()) {
             var value = DEFAULTS.get(definition);
             double before = value.get().doubleValue(), after = definition.migrateConfiguredDefault(before, schema);
             if (Double.compare(before, after) != 0 && value instanceof ForgeConfigSpec.DoubleValue number)
                 number.set(after);
         }
-        DEFAULT_SCHEMA.set(6);
+        DEFAULT_SCHEMA.set(MovementAttribute.DEFAULT_SCHEMA);
         SPEC.save();
     }
 }

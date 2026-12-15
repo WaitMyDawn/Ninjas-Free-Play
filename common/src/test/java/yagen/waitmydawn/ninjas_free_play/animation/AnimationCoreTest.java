@@ -43,6 +43,23 @@ class AnimationCoreTest {
     }
 
     @Test
+    void torsoLocalGripPreservesBothPalmsThroughCompoundRotations() {
+        var body = new HumanoidRig.Frame(new Vector3(3, 8, -6), Rotation.fromEuler(new Vector3(-0.6, 0.3, 0.15)));
+        for (Bone arm : List.of(Bone.LEFT_ARM, Bone.RIGHT_ARM)) {
+            for (boolean slim : List.of(false, true)) {
+                var bind = HumanoidRig.bindAnchor(arm, false, slim);
+                var local = new HumanoidRig.Frame(bind, Rotation.fromEuler(new Vector3(-1.2, 0.5, -0.4)));
+                var posed = body.toModel(local);
+                var palm = HumanoidRig.palmAnchor(arm, slim);
+                vector(body.transform(local.transform(palm)), posed.transform(palm));
+                var recovered = body.toLocal(posed);
+                vector(bind, recovered.position());
+                assertEquals(1, Math.abs(local.rotation().dot(recovered.rotation())), EPSILON);
+            }
+        }
+    }
+
+    @Test
     void authoredRotationTracksRetainWholeTurns() {
         KeyframeTrack turns = track(Vector3.ZERO, new Vector3(0, 0, Math.PI * 4));
         assertEquals(Math.PI, turns.sample(0.25).z(), EPSILON);

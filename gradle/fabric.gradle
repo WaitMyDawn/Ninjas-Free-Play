@@ -1,0 +1,91 @@
+apply from: '../../gradle/shared-properties.gradle'
+version = mod_version
+group = mod_group_id
+base.archivesName = "${mod_id}-fabric-${minecraft_version}"
+java.toolchain.languageVersion = JavaLanguageVersion.of(nfpTarget.javaVersion)
+
+def commonProject = project(':common')
+evaluationDependsOn(':common')
+sourceSets {
+    gameTest {
+        compileClasspath += sourceSets.main.output + sourceSets.main.compileClasspath
+        runtimeClasspath += output + compileClasspath + sourceSets.main.runtimeClasspath
+    }
+}
+
+repositories { mavenCentral() }
+def remapped = plugins.hasPlugin('net.fabricmc.fabric-loom-remap')
+def loaderScope = remapped ? 'modImplementation' : 'implementation'
+dependencies {
+    minecraft "com.mojang:minecraft:${minecraft_version}"
+    if (remapped) mappings loom.officialMojangMappings()
+    add(loaderScope, "net.fabricmc:fabric-loader:${fabric_loader_version}")
+    add(loaderScope, "net.fabricmc.fabric-api:fabric-api:${fabric_api_version}")
+    implementation commonProject.sourceSets.main.output
+    implementation 'com.electronwill.night-config:core:3.8.3'
+    implementation 'com.electronwill.night-config:toml:3.8.3'
+    include 'com.electronwill.night-config:core:3.8.3'
+    include 'com.electronwill.night-config:toml:3.8.3'
+}
+
+loom {
+    def widener = file('src/main/resources/ninjas_free_play.accesswidener')
+    if (widener.isFile()) accessWidenerPath = widener
+    mods {
+        "${mod_id}" {
+            sourceSet sourceSets.main
+            sourceSet commonProject.sourceSets.main
+        }
+        ninjas_free_play_fabric_test { sourceSet sourceSets.gameTest }
+    }
+    runs {
+        client { runDir 'run/client'; ideConfigGenerated true }
+        server { runDir 'run/server'; ideConfigGenerated true }
+        gameTestServer {
+            server()
+            source sourceSets.gameTest
+            runDir 'run/gameTestServer'
+            vmArg '-Dfabric-api.gametest'
+            vmArg "-Dfabric-api.gametest.report-file=${layout.buildDirectory.file('reports/gametest.xml').get().asFile}"
+        }
+        gameTestClient {
+            client()
+            source sourceSets.gameTest
+            runDir 'build/tmp/gameplay-smoke-instance'
+            def loopbackPort = providers.gradleProperty('nfpLoopbackPort')
+            def integrated = !remapped && providers.gradleProperty('nfpIntegratedTest').isPresent()
+            if (integrated && loopbackPort.present) throw new GradleException('Choose one gameplay test server')
+            if (loopbackPort.present || integrated) {
+                if (integrated) vmArg '-Dnfp.gameplay.integrated=true'
+                else vmArg "-Dnfp.loopback.port=${loopbackPort.get()}"
+                if (!remapped && loopbackPort.present && providers.gradleProperty('nfpReconnect').isPresent())
+                    vmArg '-Dnfp.gameplay.reconnect=true'
+                vmArg "-Dnfp.gameplay.result=${layout.buildDirectory.file('reports/gameplay-smoke.json').get().asFile}"
+                if (!remapped && providers.gradleProperty('nfpServerFirstLanding').isPresent()) vmArg '-Dnfp.gameplay.serverFirstLanding=true'
+            }
+        }
+    }
+}
+
+tasks.named('runGameTestServer') {
+    // Loom also enables Xvfb on Linux CI for headless server runs.
+    useXvfb.set(false)
+}
+
+tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
+tasks.named('processResources') {
+    def properties = [mod_id: mod_id, mod_name: mod_name, mod_version: mod_version,
+        mod_license: mod_license, mod_authors: mod_authors, mod_description: mod_description,
+        minecraft_version: minecraft_version, fabric_loader_version: fabric_loader_version,
+        fabric_api_version: fabric_api_version]
+    inputs.properties properties
+    filesMatching('fabric.mod.json') { expand properties }
+}
+
+tasks.named('jar') {
+    dependsOn commonProject.tasks.named('classes')
+    from commonProject.sourceSets.main.output
+}
+tasks.named('check') { dependsOn commonProject.tasks.named('check') }
+
+apply from: '../../gradle/shared-sources.gradle'
