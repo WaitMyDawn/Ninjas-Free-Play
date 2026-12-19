@@ -87,7 +87,7 @@ These are the default controls. You can rebind them in Minecraft's Controls menu
 
 You have **two jumps** by default. Bullet jumps use the same jump allowance, with **one bullet jump before landing or wall dashing**. You can jump normally and then bullet jump, or bullet jump and then double jump. Walking off a ledge uses the first jump. Landing restores your jumps.
 
-Slides start at ordinary walking speed; sprinting isn't required. The initial slide boost is **1.5x** by default. Taking damage or being knocked briefly into the air won't cancel your slide. Release **C** to stop. Rolling carries your existing momentum, so you can roll straight out of a fast bullet jump.
+You can slide at full walking speed. The first slide gives a **1.5x** speed boost by default. Tapping **C** keeps your momentum without stacking the boost. Spend six ticks (0.3 seconds) back at normal ground speed to earn another boost. Taking damage or being knocked briefly into the air won't cancel your slide. Release **C** to stop. Rolling carries your existing momentum, so you can roll straight out of a fast bullet jump.
 
 You get one air roll before landing, and it doesn't cost a jump. Try a bullet jump, hold right-click to glide, then roll forward for an extra burst of speed. Keep holding right-click to carry that speed into the rest of your glide. Forward rolls keep you low, while side flips and backward handsprings need more headroom.
 
@@ -111,6 +111,8 @@ Wall latching needs a continuous surface beside most of your body. A lone block 
 ### Staying airborne
 
 Aim glide and wall latch share **4 seconds** of airtime by default. Switching between them or releasing and holding right-click again uses the same remaining time. Landing or wall dashing refreshes it.
+
+Hold **W**, **A**, **S**, or **D** to steer a fast glide relative to your view. Release the movement keys to keep your heading. An air roll locks in its direction for the first three ticks, then lets you steer more gently while gliding.
 
 You can glide during a roll or flying kick. Starting a glide during a bullet jump ends the bullet-jump animation while keeping your momentum.
 
@@ -138,8 +140,27 @@ Press **F5** to cycle through:
 
 Both NFP views place your character to the side, leaving the center clear. Your character's rolls and flips won't roll the camera.
 
-- **NFP Automatic View:** the crosshair follows your actual aiming point. It can move away from the center at close range.
-- **NFP Fixed View:** the crosshair stays centered. Your character keeps a distant aiming direction, so nearby walls don't pull your movement sideways. Close hits can land beside the crosshair.
+- **NFP Automatic View:** the crosshair follows your actual aiming point. The camera moves in for close work and tucks closer to your shoulder along walls. In a tight tunnel it switches to first person until there's room to pull back. Press **F5** during that time to choose a different view and keep it when you leave.
+- **NFP Fixed View:** the crosshair normally stays centered. Your character keeps a distant aiming direction, so nearby walls don't pull your movement sideways. Close hits can land beside the crosshair.
+
+Draw a bow, charge a throwable trident, or hold a loaded crossbow in either NFP view to see the predicted impact point. Multishot shows the center projectile. The forecast assumes stationary targets and cannot predict random spread or the exact flight time of a firework. Riptide has no thrown projectile.
+
+**Tap Left Click** while aiming to switch to first person. Fire, cancel the draw, or put the item away to return to your previous NFP view. Press **F5** to choose a different view instead. This shortcut follows your Attack binding and works even with the preview disabled.
+
+In Automatic View, your character briefly disappears from your screen if the camera clips into your head or you're aiming at the block directly under your feet. You can still see where you're digging.
+
+Use `/nfp bow` to toggle prediction in both NFP views. With prediction off, Automatic View shows its usual interaction point and Fixed View keeps the crosshair centered.
+
+The following settings are under `[ShoulderCamera]` in `config/ninjas_free_play/ninjas_free_play-client.toml`.
+
+| Setting | Default | Effect |
+| --- | --- | --- |
+| `Aim_First_Person` | `true` | Tap Attack to aim in first person until the shot ends. |
+| `Bow_Prediction` | `true` | Show the bow, trident, and loaded crossbow preview in both NFP views. |
+| `Bow_Prediction_Distance` | `256` | Maximum total distance along the predicted path, in blocks. Set up to 512. The preview stops at unloaded chunks or after 200 ticks. Older configs with `0` still use 256 blocks. |
+| `Bow_Show_Trajectory_End` | `true` | Show the last simulated point when the preview finds no hit. Set to `false` to hide the crosshair in that case. |
+
+To stay in third person even in tight spaces, set `Auto_First_Person` to `false` under `[ShoulderCamera]` in the client config. The F5 view list stays the same either way.
 
 ## Commands
 
@@ -166,6 +187,8 @@ If you disable the view you're using, you'll switch to the next enabled view. At
 
 | Command | Effect |
 | --- | --- |
+| `/nfp bow` | Toggle ranged prediction and save the setting on this client. |
+| `/nfp bow on` or `/nfp bow off` | Turn ranged prediction on or off. |
 | `/nfp reverse` | Swap left and right for both NFP views. |
 | `/nfp reverse auto` | Swap shoulders for NFP Automatic View. |
 | `/nfp reverse fix` | Swap shoulders for NFP Fixed View. |
@@ -209,6 +232,12 @@ Fabric ports are available for Minecraft 1.21.1, 1.21.11, 26.3, and 26.4. Instal
 | 26.4 | 0.169.3+26.4 | 25 |
 
 Camera and animation settings are in `config/ninjas_free_play/ninjas_free_play-client.toml`. Movement defaults are in `ninjas_free_play-server.toml` under the same configuration folder, or the world's `serverconfig/ninjas_free_play` folder when overridden per world. Server settings control jump counts, movement strength, slide friction, airtime, and flying-kick damage and knockback.
+
+| Server setting in `[MovementAttributeDefaults]` | Default | Effect |
+| --- | --- | --- |
+| `air_turn_rate` | `2` | Degrees per tick during a fast glide. Set to `0` for the original air controls. |
+| `air_roll_turn_ratio` | `0.25` | Fraction of the glide turn rate during a roll after the first three ticks. |
+| `slide_surface_influence` | `0` | At `0`, slides lose the same speed on stone and ice. Raise it toward `1` for longer slides on slippery blocks. |
 
 ## Changelog
 

@@ -25,6 +25,17 @@ public final class CameraOrbit {
         return angles;
     }
 
+    /** Preserve the eye-to-orbit correction once, so repeated perspective changes cannot accumulate it. */
+    public record Resume(double yawOffset, double pitchOffset) {
+        public void apply(CameraOrbit orbit, double eyeYaw, double eyePitch) {
+            orbit.initialize(eyeYaw + yawOffset, eyePitch + pitchOffset);
+        }
+    }
+
+    public Resume suspend(double eyeYaw, double eyePitch) {
+        return new Resume(Math.IEEEremainder(angles().yaw() - eyeYaw, 360), angles().pitch() - eyePitch);
+    }
+
     public void turn(double horizontal, double vertical) {
         var current = angles();
         initialize(current.yaw() + horizontal * .15, current.pitch() + vertical * .15);

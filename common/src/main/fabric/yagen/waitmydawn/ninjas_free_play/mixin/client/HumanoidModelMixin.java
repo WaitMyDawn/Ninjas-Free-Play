@@ -14,7 +14,7 @@ public abstract class HumanoidModelMixin {
     @Inject(method = "setupAnim(Lnet/minecraft/client/renderer/entity/state/HumanoidRenderState;)V", at = @At("TAIL"))
     private void ninjas$applyPose(HumanoidRenderState state, CallbackInfo ci) {
         if (state instanceof AvatarAnimationState animated && animated.ninjas$animation() != null) {
-            PlayerPoseAdapter.apply((HumanoidModel<?>) (Object) this, animated.ninjas$animation());
+            PlayerPoseAdapter.apply((HumanoidModel<?>) (Object) this, animated.ninjas$animation(), state);
         }
     }
 }

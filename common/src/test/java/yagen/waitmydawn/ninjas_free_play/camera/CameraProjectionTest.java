@@ -24,6 +24,20 @@ class CameraProjectionTest {
             }
         }
     }
+    @Test void longRangeMarkersFollowTheVerticalViewportBoundaryAtEachZoom() {
+        for (double fov : new double[]{30, 55, 90}) {
+            var projection = matrix(new Matrix4f().perspective((float)Math.toRadians(fov), 16f/9, .05f, 600));
+            for (double depth : new double[]{64, 90.5, 256, 512}) {
+                double lowerEdge = -depth * Math.tan(Math.toRadians(fov / 2));
+                var inside = CameraProjection.project(new Vector3(0, lowerEdge * .99, -depth), projection);
+                var outside = CameraProjection.project(new Vector3(0, lowerEdge * 1.01, -depth), projection);
+                assertTrue(inside.visible());
+                assertEquals(-.99, inside.y(), 1e-6);
+                assertFalse(outside.visible());
+            }
+        }
+    }
+
     @Test void switchingNearAndFarTargetsMovesTheReticleWithoutSteeringTheCamera() {
         var eye=new Vector3(0,1.62,0);var rig=new CameraRig();
         var settings=new CameraSettings(3.2,1.35,.25,0,0,0,.12);

@@ -13,21 +13,48 @@ public final class SlideMomentum {
     private long lastRecoveryTick = Long.MIN_VALUE;
 
     public Vector3 launch(ParkourFrame frame, Vector3 current, MovementValues values) {
-        double speed = Math.hypot(current.x(), current.z()), actual = frame.speed();
-        double dot = current.x() * frame.speedX() + current.z() * frame.speedZ();
-        boolean carry = actual > speed && (speed < 1e-8 || dot >= speed * actual * .999);
-        double x = carry ? frame.speedX() : current.x(), z = carry ? frame.speedZ() : current.z();
-        double incoming = Math.hypot(x, z);
-        if (!active) {
+        boolean first = !active;
+        Vector3 entry = resolveEntry(frame, current, first);
+        if (first) {
             active = true;
-            referenceSpeed = incoming;
+            referenceSpeed = Math.hypot(entry.x(), entry.z());
         }
         recoveryTicks = 0;
+        return scaleEntry(entry, values, first);
+    }
+
+    // The server snapshot already reserved this slide. Resolve motion from the pre-acknowledgement
+    // chain without mutating the restored ledger or granting a second boost on re-entry.
+    public static Vector3 confirmedLanding(SlideBoostSnapshot before, ParkourFrame frame, Vector3 current, MovementValues values) {
+        boolean first = !before.active();
+        return scaleEntry(resolveEntry(frame, current, first), values, first);
+    }
+
+    private static Vector3 scaleEntry(Vector3 entry, MovementValues values, boolean first) {
         double multiplier = values.get(MovementAttribute.SLIDE_SPEED_MULTIPLIER);
-        double outgoing = multiplier <= 1 ? incoming * multiplier :
-                Math.max(incoming, Math.min(incoming * multiplier, referenceSpeed * multiplier));
-        double scale = incoming > 0 ? outgoing / incoming : 0;
-        return new Vector3(x * scale, current.y(), z * scale);
+        double scale = first ? multiplier : Math.min(1, multiplier);
+        return new Vector3(entry.x() * scale, entry.y(), entry.z() * scale);
+    }
+
+    private static Vector3 resolveEntry(ParkourFrame frame, Vector3 current, boolean first) {
+        double speed = Math.hypot(current.x(), current.z()), actual = frame.speed();
+        double dot = current.x() * frame.speedX() + current.z() * frame.speedZ();
+        // Previous displacement contains the release tick's input before vanilla drag. Only a fresh
+        // chain may restore all of it. A running chain may recover ordinary walking or sprint speed.
+        double history = first ? actual : Math.min(actual, frame.ordinaryGroundSpeed());
+        boolean aligned = speed > 1e-8 && dot >= speed * actual * .999;
+        double x = current.x(), z = current.z();
+        if (history > speed && (aligned || first && speed < 1e-8)) {
+            if (first) {
+                x = frame.speedX();
+                z = frame.speedZ();
+            } else {
+                // Preserve the collision-resolved direction, especially an axis zeroed by a wall.
+                x *= history / speed;
+                z *= history / speed;
+            }
+        }
+        return new Vector3(x, current.y(), z);
     }
 
     public void observe(boolean eligible, boolean ordinaryGround, long tick, ParkourFrame frame) {

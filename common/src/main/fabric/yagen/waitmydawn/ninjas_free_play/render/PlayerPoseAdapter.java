@@ -10,40 +10,29 @@ public final class PlayerPoseAdapter {
     private PlayerPoseAdapter() {
     }
 
-    public static void apply(HumanoidModel<?> model, PlayerAnimationContext context) {
+    public static void apply(HumanoidModel<?> model, PlayerAnimationContext context,
+                              net.minecraft.client.renderer.entity.state.HumanoidRenderState state) {
         AnimationPose pose = context.sample.pose();
         double weight = context.sample.weight();
         var frames = HumanoidRig.evaluateBody(pose, context.slim);
-        apply(model.body, frames.get(Bone.BODY), pose.bone(Bone.BODY), weight, 0, Bone.BODY, model, context);
-        apply(model.head, frames.get(Bone.HEAD), pose.bone(Bone.HEAD), weight, 0, Bone.HEAD, model, context);
-        apply(model.leftArm, frames.get(Bone.LEFT_ARM), pose.bone(Bone.LEFT_ARM), weight, HumanoidRig.bendCenter(Bone.LEFT_ARM), Bone.LEFT_ARM, model, context);
-        apply(model.rightArm, frames.get(Bone.RIGHT_ARM), pose.bone(Bone.RIGHT_ARM), weight, HumanoidRig.bendCenter(Bone.RIGHT_ARM), Bone.RIGHT_ARM, model, context);
-        apply(model.leftLeg, frames.get(Bone.LEFT_LEG), pose.bone(Bone.LEFT_LEG), weight, HumanoidRig.bendCenter(Bone.LEFT_LEG), Bone.LEFT_LEG, model, context);
-        apply(model.rightLeg, frames.get(Bone.RIGHT_LEG), pose.bone(Bone.RIGHT_LEG), weight, HumanoidRig.bendCenter(Bone.RIGHT_LEG), Bone.RIGHT_LEG, model, context);
+        apply(model.body, frames.get(Bone.BODY), pose.bone(Bone.BODY), weight, 0, Bone.BODY, model, context, state);
+        apply(model.head, frames.get(Bone.HEAD), pose.bone(Bone.HEAD), weight, 0, Bone.HEAD, model, context, state);
+        apply(model.leftArm, frames.get(Bone.LEFT_ARM), pose.bone(Bone.LEFT_ARM), weight, HumanoidRig.bendCenter(Bone.LEFT_ARM), Bone.LEFT_ARM, model, context, state);
+        apply(model.rightArm, frames.get(Bone.RIGHT_ARM), pose.bone(Bone.RIGHT_ARM), weight, HumanoidRig.bendCenter(Bone.RIGHT_ARM), Bone.RIGHT_ARM, model, context, state);
+        apply(model.leftLeg, frames.get(Bone.LEFT_LEG), pose.bone(Bone.LEFT_LEG), weight, HumanoidRig.bendCenter(Bone.LEFT_LEG), Bone.LEFT_LEG, model, context, state);
+        apply(model.rightLeg, frames.get(Bone.RIGHT_LEG), pose.bone(Bone.RIGHT_LEG), weight, HumanoidRig.bendCenter(Bone.RIGHT_LEG), Bone.RIGHT_LEG, model, context, state);
     }
 
     private static void apply(ModelPart part, HumanoidRig.Frame frame, BonePose local, double weight, double center,
-                              Bone bone, HumanoidModel<?> model, PlayerAnimationContext context) {
+                              Bone bone, HumanoidModel<?> model, PlayerAnimationContext context,
+                              net.minecraft.client.renderer.entity.state.HumanoidRenderState state) {
         Rotation target = frame.rotation();
         BonePose original = new BonePose(new Vector3(part.x, part.y, part.z), new Vector3(part.xRot, part.yRot, part.zRot), 0);
         BonePose result = original.blend(new BonePose(frame.position(), target.toEuler(), local.bend()), weight);
         if (bone == Bone.LEFT_ARM || bone == Bone.RIGHT_ARM) {
-            if (context.armUseWeight > 0) {
-                Rotation equipment = context.rootLocalRotation.inverse().multiply(Rotation.fromEuler(original.rotation()));
-                double useWeight = context.armUseWeight;
-                double bend = 0;
-                if (context.consumptionWeight > 0) {
-                    if (bone == context.consumingArm) {
-                        Rotation head = Rotation.fromEuler(new Vector3(model.head.xRot, model.head.yRot, model.head.zRot));
-                        var food = ConsumptionArmPose.solve(context.sample.pose(), bone, head,
-                                context.slim, context.consumptionMotion);
-                        equipment = slerp(equipment, Rotation.fromEuler(food.rotation()), context.consumptionWeight);
-                        bend = food.bend() * context.consumptionWeight;
-                    } else useWeight *= 1 - context.consumptionWeight;
-                }
-                Rotation rotation = slerp(Rotation.fromEuler(result.rotation()), equipment, useWeight);
-                result = new BonePose(result.position(), rotation.toEuler(), result.bend() + (bend - result.bend()) * useWeight);
-            }
+            boolean left = bone == Bone.LEFT_ARM;
+            result = GripPose.compose(context, bone, left ? state.leftArmPose : state.rightArmPose,
+                    left ? state.rightArmPose : state.leftArmPose, model.head, context.slim, original, result);
         }
         if (bone == Bone.HEAD && context.retainHeadAim) {
             Rotation current = Rotation.fromEuler(result.rotation());
@@ -54,12 +43,6 @@ public final class PlayerPoseAdapter {
         part.setPos((float) result.position().x(), (float) result.position().y(), (float) result.position().z());
         part.setRotation((float) result.rotation().x(), (float) result.rotation().y(), (float) result.rotation().z());
         ((BendablePart) (Object) part).ninjas$setBend(result.bend(), center);
-    }
-
-    private static Rotation slerp(Rotation from, Rotation to, double weight) {
-        var result = new Quaternionf((float) from.x(), (float) from.y(), (float) from.z(), (float) from.w());
-        result.slerp(new Quaternionf((float) to.x(), (float) to.y(), (float) to.z(), (float) to.w()), (float) weight);
-        return new Rotation(result.x, result.y, result.z, result.w);
     }
 
     public static void applyRoot(PlayerAnimationContext context, PoseStack poseStack) {

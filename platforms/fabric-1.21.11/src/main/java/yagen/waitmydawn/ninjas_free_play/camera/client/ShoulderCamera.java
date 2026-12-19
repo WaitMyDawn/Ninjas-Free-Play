@@ -23,12 +23,15 @@ import yagen.waitmydawn.ninjas_free_play.config.ClientConfigs;
  * Owns virtual views carried by vanilla's back-facing third-person camera.
  */
 public final class ShoulderCamera {
+    private static final SurvivalPerspective SURVIVAL = new SurvivalPerspective();
     private static final CameraRig RIG = new CameraRig();
     private static final CameraOrbit ORBIT = new CameraOrbit();
     private static CameraView selected = CameraView.THIRD_PERSON_BACK;
     private static boolean rendered;
+    private static boolean hideBody;
     private static Entity target;
     private static BlockGetter world;
+    private static final BowReticle BOW = new BowReticle();
     private static HitResult aimHit;
     private static CameraRig.Frame fixedFrame;
     private static Vec3 fixedEye;
@@ -37,16 +40,21 @@ public final class ShoulderCamera {
     private ShoulderCamera() {
     }
 
+    public static boolean hidesBody(Camera camera) {
+        return hideBody && active() && camera == Minecraft.getInstance().gameRenderer.getMainCamera();
+    }
+
     public static CameraType cycle(CameraType current, CameraType vanillaNext) {
         var view = currentView(current);
         var next = configuredCycle().next(view, enabled() && supported());
-        if (next != view) selectView(next);
+        if (next == view) return current;
+        selectView(next);
         return cameraType(next);
     }
 
     private static CameraView currentView(CameraType current) {
         return switch (current) {
-            case FIRST_PERSON -> CameraView.FIRST_PERSON;
+            case FIRST_PERSON -> SURVIVAL.temporary() ? selected : CameraView.FIRST_PERSON;
             case THIRD_PERSON_BACK -> virtual() ? selected : CameraView.THIRD_PERSON_BACK;
             case THIRD_PERSON_FRONT -> CameraView.THIRD_PERSON_FRONT;
         };
@@ -63,6 +71,7 @@ public final class ShoulderCamera {
         double yaw = back || minecraft.player == null ? camera.yRot() : minecraft.player.getYRot();
         double pitch = back || minecraft.player == null ? camera.xRot() : minecraft.player.getXRot();
         clearFrame();
+        SURVIVAL.cancel();
         selected = next;
         if (next == CameraView.SHOULDER_FIXED) ORBIT.initialize(yaw, pitch);
         if (virtual()) minecraft.gui.setOverlayMessage(Component.translatable(
@@ -87,7 +96,12 @@ public final class ShoulderCamera {
         var next = cycle.reconcile(current, enabled() && supported());
         if (next == current) return;
         selectView(next);
-        var type = cameraType(next);
+        applyCameraType(minecraft, cameraType(next));
+    }
+
+    private static void applyCameraType(Minecraft minecraft, CameraType type) {
+        var previous = minecraft.options.getCameraType();
+        if (previous == type) return;
         minecraft.options.setCameraType(type);
         if (previous.isFirstPerson() != type.isFirstPerson())
             minecraft.gameRenderer.checkEntityPostEffect(type.isFirstPerson() ? minecraft.getCameraEntity() : null);
@@ -101,6 +115,15 @@ public final class ShoulderCamera {
     private static boolean available() {
         return virtual() && enabled() && supported()
                 && Minecraft.getInstance().options.getCameraType() == CameraType.THIRD_PERSON_BACK;
+    }
+
+    public static void handleAimClick() {
+        var client = Minecraft.getInstance();
+        if (!virtual() || !enabled() || !supported() || !(available() || SURVIVAL.temporary())) return;
+        if (SURVIVAL.consumeAimClick(client, fixed() ? ORBIT : null)) {
+            clearFrame();
+            applyCameraType(client, CameraType.FIRST_PERSON);
+        }
     }
 
     public static boolean active() {
@@ -121,7 +144,7 @@ public final class ShoulderCamera {
             target = entity;
             world = level;
         }
-        if (!ORBIT.initialized()) ORBIT.initialize(entity.getYRot(), entity.getXRot());
+        if (!ORBIT.initialized()) SURVIVAL.initialize(ORBIT, entity);
     }
 
     private static CameraSettings settings(boolean fixed) {
@@ -190,13 +213,17 @@ public final class ShoulderCamera {
         if (fixed()) {
             prepareFixed(partial);
             frame = fixedFrame;
-            reticle = new CameraProjection.Point(0, 0, true);
+            var predicted = BOW.sample(minecraft.player, minecraft.player.getKnownMovement());
+            aimHit = predicted.hit();
+            reticle = predicted.active() ? CameraProjection.Point.HIDDEN : new CameraProjection.Point(0, 0, true);
         } else {
             reticle = CameraProjection.Point.HIDDEN;
             frame = RIG.sample((entity.tickCount + (double) partial) / 20, vector(eye), camera.yRot(), camera.xRot(),
-                    vector(camera.position().subtract(eye)), minecraft.player.getScale(), settings(false),
-                    (from, to, radius) -> CameraCollision.fraction(level, entity, from, to, radius));
+                    SURVIVAL.entryOffset(vector(camera.position().subtract(eye))),
+                    minecraft.player.getScale(), settings(false),
+                    (from, to, radius) -> CameraCollision.fraction(level, entity, from, to, radius), SURVIVAL.adjustment());
         }
+        hideBody = !fixed() && SURVIVAL.obstructsPlayer(minecraft, frame.position(), vector(eye));
         var access = (CameraAccess) camera;
         access.ninjas$setCameraPosition(vec(frame.position()));
         access.ninjas$setCameraRotation((float) frame.angles().yaw(), (float) frame.angles().pitch(), 0);
@@ -211,7 +238,8 @@ public final class ShoulderCamera {
     }
 
     private static HitResult aimTarget(Minecraft minecraft, Entity entity, float partial) {
-        // The original reach-limited result wins; the longer query only locates the visual reticle.
+        var predicted = BOW.sample(minecraft.player, minecraft.player.getKnownMovement());
+        if (predicted.active()) return predicted.hit();
         if (minecraft.hitResult != null && minecraft.hitResult.getType() != HitResult.Type.MISS)
             return minecraft.hitResult;
         return CameraTargeting.pick(entity, entity.getEyePosition(partial), entity.getViewVector(partial), ClientConfigs.CAMERA_AIM_DISTANCE.get());
@@ -222,7 +250,7 @@ public final class ShoulderCamera {
     }
 
     public static void captureProjection(Camera camera, Matrix4f projection) {
-        if (!active() || fixed() || aimHit == null) return;
+        if (!active() || aimHit == null) return;
         float[] packed = new Matrix4f(projection).rotate(camera.rotation().conjugate(new Quaternionf())).get(new float[16]);
         double[] matrix = new double[16];
         for (int i = 0; i < 16; i++) matrix[i] = packed[i];
@@ -252,7 +280,9 @@ public final class ShoulderCamera {
         ORBIT.reset();
         target = null;
         world = null;
+        hideBody = false;
         rendered = false;
+        BOW.reset();
         aimHit = null;
         fixedFrame = null;
         fixedEye = null;
@@ -261,11 +291,23 @@ public final class ShoulderCamera {
 
     public static void tick() {
         refreshCycle();
+        var minecraft = Minecraft.getInstance();
+        boolean adaptive = selected == CameraView.SHOULDER_AUTO && enabled() && supported();
+        var type = SURVIVAL.update(minecraft, adaptive ? settings(false) : null,
+                selected == CameraView.SHOULDER_FIXED && enabled() && supported());
+        if (type != minecraft.options.getCameraType()) {
+            clearFrame();
+            applyCameraType(minecraft, type);
+        }
         if (!available()) clearFrame();
         else alignFixed(1);
     }
 
     public static void logout() {
+        var minecraft = Minecraft.getInstance();
+        if (SURVIVAL.temporary() && minecraft.options.getCameraType().isFirstPerson())
+            minecraft.options.setCameraType(CameraType.THIRD_PERSON_BACK);
+        SURVIVAL.cancel();
         selected = CameraView.THIRD_PERSON_BACK;
         clearFrame();
     }

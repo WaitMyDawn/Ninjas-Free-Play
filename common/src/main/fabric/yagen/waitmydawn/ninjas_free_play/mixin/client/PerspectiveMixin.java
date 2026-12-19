@@ -12,6 +12,11 @@ import yagen.waitmydawn.ninjas_free_play.camera.client.ShoulderCamera;
 
 @Mixin(Minecraft.class)
 public abstract class PerspectiveMixin {
+    @Inject(method = "handleKeybinds", at = @At("HEAD"))
+    private void ninjas$aimFirstPerson(CallbackInfo callback) {
+        if (Minecraft.getInstance().gui.screen() == null) ShoulderCamera.handleAimClick();
+    }
+
     @Inject(method = "pick", at = @At("HEAD"))
     private void ninjas$alignFixedAim(float partial, CallbackInfo ci) {
         ShoulderCamera.alignFixed(partial);

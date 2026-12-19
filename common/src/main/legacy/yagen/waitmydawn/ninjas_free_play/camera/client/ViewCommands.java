@@ -42,10 +42,24 @@ public final class ViewCommands {
                                     context.getSource().sendFeedback(Component.translatable("command.ninjas_free_play.view.updated", mask));
                                     return 1;
                                 })))
+                .then(ClientCommandManager.literal("bow")
+                        .executes(context -> bow(context.getSource(), !ClientConfigs.BOW_PREDICTION.get()))
+                        .then(ClientCommandManager.literal("on").executes(context -> bow(context.getSource(), true)))
+                        .then(ClientCommandManager.literal("off").executes(context -> bow(context.getSource(), false))))
                 .then(ClientCommandManager.literal("reverse")
                         .executes(context -> reverse(context.getSource(), true, true))
                         .then(ClientCommandManager.literal("auto").executes(context -> reverse(context.getSource(), true, false)))
                         .then(ClientCommandManager.literal("fix").executes(context -> reverse(context.getSource(), false, true)))));
+    }
+
+    private static int bow(FabricClientCommandSource source, boolean enabled) {
+        if (ClientConfigs.BOW_PREDICTION.get() != enabled) {
+            ClientConfigs.BOW_PREDICTION.set(enabled);
+            ClientConfigs.save();
+        }
+        var message = Component.translatable(enabled ? "command.ninjas_free_play.bow.on" : "command.ninjas_free_play.bow.off");
+        source.sendFeedback(message);
+        return 1;
     }
 
     private static int reverse(FabricClientCommandSource source, boolean automatic, boolean fixed) {

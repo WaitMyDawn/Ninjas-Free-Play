@@ -7,6 +7,43 @@ import yagen.waitmydawn.ninjas_free_play.core.*;
 import static org.junit.jupiter.api.Assertions.*;
 
 class CameraOrbitTest {
+    @Test void fixedAimResumesWithOnlyTheFirstPersonMouseDelta() {
+        var orbit = new CameraOrbit();
+        orbit.initialize(179, -20);
+        for (int i = 0; i < 20; i++) {
+            var resume = orbit.suspend(-179, -19.5);
+            orbit.reset();
+            resume.apply(orbit, -179, -19.5);
+            assertEquals(0, Math.IEEEremainder(orbit.angles().yaw() - 179, 360), 1e-9);
+            assertEquals(-20, orbit.angles().pitch());
+        }
+        var resume = orbit.suspend(-179, -19.5);
+        resume.apply(orbit, -169, -24.5);
+        assertEquals(-171, orbit.angles().yaw());
+        assertEquals(-25, orbit.angles().pitch());
+        resume.apply(orbit, 0, -90);
+        assertEquals(-90, orbit.angles().pitch());
+    }
+
+    @Test void restoredFixedViewPreservesMouseTravelOnEitherShoulder() {
+        var orbit = new CameraOrbit();
+        var eye = new Vector3(4, 70, -8);
+        for (double shoulder : new double[]{-2, 2}) {
+            for (double yaw : new double[]{-541, -179, 179, 721}) {
+                for (double pitch : new double[]{-80, -17, 0, 80}) {
+                    orbit.initialize(yaw, pitch);
+                    var target = CameraOrbit.virtualTarget(eye, orbit.angles(), new Vector3(3.2, shoulder, .25), 1, 64);
+                    var facing = CameraOrbit.aim(eye, target, yaw);
+                    var resume = orbit.suspend(facing.yaw(), facing.pitch());
+                    orbit.reset();
+                    resume.apply(orbit, facing.yaw() + 14, facing.pitch() - 7);
+                    assertEquals(0, Math.IEEEremainder(orbit.angles().yaw() - yaw - 14, 360), 1e-9);
+                    assertEquals(pitch - 7, orbit.angles().pitch(), 1e-9);
+                }
+            }
+        }
+    }
+
     @Test void aimingAtAPointDoesNotFeedBackIntoMouseOrbit() {
         var orbit=new CameraOrbit();orbit.initialize(38,-25);
         var original=orbit.angles();var eye=new Vector3(2,3,4);

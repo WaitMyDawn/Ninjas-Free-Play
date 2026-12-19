@@ -49,11 +49,14 @@ public final class MovementAnimations {
         double clipStarted;
         double clipDuration = 1;
         double heightFrom = 1, heightTo = 1, heightVelocity, heightStarted;
-        double armsFrom, armsTo, armsStarted;
+        final ArmChannels arms = new ArmChannels();
+        final MotionDynamics dynamics = new MotionDynamics();
+        boolean compactPose, landingPose;
         double consumeFrom, consumeTo, consumeStarted;
         double bodyUseFrom, bodyUseTo, bodyUseStarted;
         Bone consumingArm = Bone.RIGHT_ARM;
         int wallX, wallZ;
+        Rotation slideHeading;
         int adaptiveFacingTick = Integer.MIN_VALUE;
         double glideYaw = Double.NaN;
 
@@ -73,27 +76,24 @@ public final class MovementAnimations {
                 retiredAction = Math.max(retiredAction, state.actionSequence());
             var use = entity.getUseItem().getUseAnimation();
             boolean consuming = entity.isUsingItem() && (use == net.minecraft.world.item.ItemUseAnimation.EAT || use == net.minecraft.world.item.ItemUseAnimation.DRINK);
-            double consumeTarget = parkour.mode().assisted() && !jumpOverlay && consuming ? 1 : 0;
+            double consumeTarget = consuming ? 1 : 0;
             if (consumeTarget != consumeTo) {
                 consumeFrom = consumption(now);
                 consumeTo = consumeTarget;
                 consumeStarted = now;
             }
-            if (consuming) {
-                var arm = entity.getUsedItemHand() == net.minecraft.world.InteractionHand.MAIN_HAND ? entity.getMainArm() : entity.getMainArm().getOpposite();
-                consumingArm = arm == net.minecraft.world.entity.HumanoidArm.LEFT ? Bone.LEFT_ARM : Bone.RIGHT_ARM;
-            }
-            double armTarget = parkour.mode().assisted() && !jumpOverlay && (entity.isUsingItem() || entity.isSwinging()) ? 1 : 0;
-            double bodyTarget = armTarget > 0 && !consuming ? 1 : 0;
+            var useArm = entity.isUsingItem() ? arm(entity, entity.getUsedItemHand()) : null;
+            if (consuming) consumingArm = useArm;
+            var swing = entity.isSwinging() ? entity.getCurrentSwing().hand() : null;
+            boolean paired = useArm != null && (use == net.minecraft.world.item.ItemUseAnimation.BOW
+                    || use == net.minecraft.world.item.ItemUseAnimation.CROSSBOW);
+            arms.update(now, transition, useArm, swing == null ? null : arm(entity, swing), paired);
+            double bodyTarget = parkour.mode().assisted() && !jumpOverlay && !consuming
+                    && (useArm != null || swing != null) ? 1 : 0;
             if (bodyTarget != bodyUseTo) {
                 bodyUseFrom = bodyUse(now);
                 bodyUseTo = bodyTarget;
                 bodyUseStarted = now;
-            }
-            if (armTarget != armsTo) {
-                armsFrom = arms(now);
-                armsTo = armTarget;
-                armsStarted = now;
             }
             Identifier desired = null;
             long token = 0;
@@ -144,6 +144,11 @@ public final class MovementAnimations {
             }
             boolean compact = desired != null && (desired.equals(CROUCH_IDLE) || desired.equals(CROUCH_WALK) || parkour.mode().compact()
                     || RollAnimations.contains(desired) && posture.rollKind() == RollKind.FORWARD);
+            compactPose = CROUCH_IDLE.equals(desired) || CROUCH_WALK.equals(desired) || id("slide").equals(desired);
+            landingPose = desired == null || compactPose;
+            dynamics.update(entity.tickCount, new Vector3(entity.getX() - entity.xo, entity.getY() - entity.yo, entity.getZ() - entity.zo),
+                    entity.onGround(), !entity.isPassenger() && !entity.isInWater() && !entity.getAbilities().flying && !entity.isSleeping(),
+                    desired != null, compactPose || id("aim_glide").equals(desired), compactPose);
             double targetHeight = compact
                     ? ((yagen.waitmydawn.ninjas_free_play.player.MovementAccess) entity).ninjas$lowHeightRatio()
                     / MovementAttribute.CROUCH_HEIGHT_RATIO.defaultValue() : 1;
@@ -159,6 +164,7 @@ public final class MovementAnimations {
             if (sequence != token || !java.util.Objects.equals(current, desired)) {
                 sequence = token;
                 current = desired;
+                slideHeading = id("slide").equals(desired) ? direction : null;
                 var clip = desired == null ? null : AnimationResources.INSTANCE.get(desired);
                 if (clip != null) {
                     if (RollAnimations.contains(desired)) clip = clip.retimed(posture.rollDuration() / 20.0);
@@ -177,6 +183,17 @@ public final class MovementAnimations {
                     pose.stop(now, transition);
                     returnFacing(entity, now, transition);
                 }
+            }
+            if (launchHeld && slideHeading != null && adaptiveFacingTick != entity.tickCount) {
+                Vec3 velocity = motion(entity);
+                if (velocity.horizontalDistanceSqr() > .000625) {
+                    Rotation target = LaunchOrientation.entityModelRotation(Math.atan2(-velocity.x, velocity.z));
+                    if (Math.abs(target.dot(slideHeading)) < .99999) {
+                        facing.play(time -> target, now, transition);
+                        slideHeading = target;
+                    }
+                }
+                adaptiveFacingTick = entity.tickCount;
             }
             boolean glideFacing = id("aim_glide").equals(current);
             boolean wallFacing = jumpPose && state.action() == JumpKind.WALL && id(parkour.wallDash().animation()).equals(current);
@@ -197,10 +214,9 @@ public final class MovementAnimations {
             return LaunchOrientation.entityModelRotation(glideYaw).multiply(correction);
         }
 
-        double arms(double now) {
-            double duration = ClientConfigs.ANIMATION_TRANSITION_SECONDS.get();
-            double s = duration == 0 ? 1 : Math.max(0, Math.min(1, (now - armsStarted) / duration));
-            return armsFrom + (armsTo - armsFrom) * s * s * (3 - 2 * s);
+        private static Bone arm(AbstractClientPlayer entity, net.minecraft.world.InteractionHand hand) {
+            var side = hand == net.minecraft.world.InteractionHand.MAIN_HAND ? entity.getMainArm() : entity.getMainArm().getOpposite();
+            return side == net.minecraft.world.entity.HumanoidArm.LEFT ? Bone.LEFT_ARM : Bone.RIGHT_ARM;
         }
 
         double bodyUse(double now) {
@@ -263,11 +279,19 @@ public final class MovementAnimations {
         if (!ClientConfigs.ENABLE_PLAYER_ANIMATIONS.get()) return false;
         Playback playback = playback(entity, partialTick);
         double now = (entity.tickCount + (double) partialTick) / 20;
-        return playback.pose.sample(now).weight() > 0 || playback.launchHeld || now < playback.facingUntil;
+        return playback.pose.sample(now).weight() > 0 || playback.launchHeld || now < playback.facingUntil
+                || playback.landingPose && playback.dynamics.landing(partialTick) > 0;
     }
 
     public static AnimationPlayer.Sample sample(AbstractClientPlayer entity, float partialTick) {
-        return playback(entity, partialTick).pose.sample((entity.tickCount + (double) partialTick) / 20);
+        var state = playback(entity, partialTick);
+        var clip = state.pose.sample((entity.tickCount + (double) partialTick) / 20);
+        return state.dynamics.apply(clip, partialTick, state.compactPose, state.landingPose);
+    }
+
+    static boolean footSupport(AbstractClientPlayer entity, float partialTick) {
+        var state = playback(entity, partialTick);
+        return state.compactPose || state.landingPose && state.dynamics.landing(partialTick) > 0;
     }
 
     public static Rotation facing(AbstractClientPlayer entity, float partialTick) {
@@ -284,8 +308,9 @@ public final class MovementAnimations {
         return RollAnimations.contains(current) || id("air_flip").equals(current) || id("flying_kick").equals(current);
     }
 
-    public static double armUseWeight(AbstractClientPlayer entity, float partialTick) {
-        return playback(entity, partialTick).arms((entity.tickCount + (double) partialTick) / 20);
+    public static ArmChannels.Weights armUseWeight(AbstractClientPlayer entity, float partialTick) {
+        return playback(entity, partialTick).arms.sample((entity.tickCount + (double) partialTick) / 20,
+                ClientConfigs.ANIMATION_TRANSITION_SECONDS.get());
     }
 
     public static double bodyUseWeight(AbstractClientPlayer entity, float partial) {
@@ -318,6 +343,7 @@ public final class MovementAnimations {
 
     public static void reload() {
         PLAYERS.clear();
+        TerrainPose.clear();
         WallPoseAdapter.clear();
     }
 }

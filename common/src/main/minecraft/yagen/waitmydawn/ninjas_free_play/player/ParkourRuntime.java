@@ -1,6 +1,7 @@
 package yagen.waitmydawn.ninjas_free_play.player;
 
 import net.minecraft.world.phys.Vec3;
+import yagen.waitmydawn.ninjas_free_play.core.AirSteering;
 
 import java.util.HashSet;
 import java.util.Set;
@@ -13,6 +14,8 @@ import yagen.waitmydawn.ninjas_free_play.core.WallContact;
  * Platform-only sampling and per-strike hit identity; never accepted from network input.
  */
 public final class ParkourRuntime {
+    public final AirSteering steering = new AirSteering();
+    public boolean groundedAtTravelStart;
     public Vec3 travelStart = Vec3.ZERO;
     public Vec3 displacement = Vec3.ZERO;
     public double glideSpeedCeiling;
@@ -26,6 +29,7 @@ public final class ParkourRuntime {
     public WallContact wall = WallContact.NONE;
 
     public void reset() {
+        steering.reset();
         displacement = Vec3.ZERO;
         combatPosition = null;
         strike = -1;

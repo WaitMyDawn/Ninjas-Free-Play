@@ -64,4 +64,13 @@ public final class MovementValues {
     public double slideRetention() {
         return 1 - get(MovementAttribute.SLIDE_FRICTION);
     }
+
+    public double slideRetention(float slipperiness) {
+        double weight = get(MovementAttribute.SLIDE_SURFACE_INFLUENCE);
+        if (weight == 0 || !Float.isFinite(slipperiness)) return slideRetention();
+        // Minecraft's block friction is slipperiness. Ordinary stone has a coefficient of 0.6.
+        double factor = Math.max(.25, Math.min(1.5, (1.0 - slipperiness) / (1.0 - .6f)));
+        double loss = get(MovementAttribute.SLIDE_FRICTION) * (1 + weight * (factor - 1));
+        return Math.max(0, 1 - loss);
+    }
 }

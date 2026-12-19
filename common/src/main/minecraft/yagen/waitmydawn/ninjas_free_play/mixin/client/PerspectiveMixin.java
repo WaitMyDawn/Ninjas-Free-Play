@@ -6,10 +6,17 @@ import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import yagen.waitmydawn.ninjas_free_play.camera.client.ShoulderCamera;
 
 @Mixin(Minecraft.class)
 public abstract class PerspectiveMixin {
+    @Inject(method = "handleKeybinds", at = @At("HEAD"))
+    private void ninjas$aimFirstPerson(CallbackInfo callback) {
+        if (Minecraft.getInstance().screen == null) ShoulderCamera.handleAimClick();
+    }
+
     @WrapOperation(method = "handleKeybinds", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/CameraType;cycle()Lnet/minecraft/client/CameraType;"))
     private CameraType ninjas$cyclePerspective(CameraType current, Operation<CameraType> original) {
         return ShoulderCamera.cycle(current, original.call(current));

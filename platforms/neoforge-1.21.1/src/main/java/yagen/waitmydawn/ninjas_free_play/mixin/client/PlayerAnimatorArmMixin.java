@@ -10,6 +10,8 @@ import yagen.waitmydawn.ninjas_free_play.animation.core.HumanoidRig.Frame;
 import yagen.waitmydawn.ninjas_free_play.animation.core.Rotation;
 import yagen.waitmydawn.ninjas_free_play.animation.core.Vector3;
 import yagen.waitmydawn.ninjas_free_play.render.BendablePart;
+import yagen.waitmydawn.ninjas_free_play.core.ParkourMode;
+import yagen.waitmydawn.ninjas_free_play.player.MovementPhysics;
 import yagen.waitmydawn.ninjas_free_play.render.PlayerAnimationContext;
 
 @Pseudo
@@ -37,10 +39,12 @@ public abstract class PlayerAnimatorArmMixin {
             ninjas$write(part, modelArm);
             return;
         }
-        ninjas$write(part, body.toModel(adjusted));
+        double influence = Math.min(1, Math.max(distance, angle / Math.toRadians(15)));
+        boolean sliding = MovementPhysics.controller(context.entity).parkour().mode() == ParkourMode.SLIDE;
+        ninjas$write(part, body.supportedGrip(adjusted, sliding ? influence * context.sample.weight() : 0));
         // The held item uses the elbow transform too. Fade the extra bend out with the grip.
         BendablePart arm = (BendablePart) (Object) part;
-        double retained = Math.max(0, 1 - Math.max(distance, angle / Math.toRadians(15)));
+        double retained = 1 - influence;
         arm.ninjas$setBend(arm.ninjas$getBend() * retained, arm.ninjas$getBendCenter());
     }
 

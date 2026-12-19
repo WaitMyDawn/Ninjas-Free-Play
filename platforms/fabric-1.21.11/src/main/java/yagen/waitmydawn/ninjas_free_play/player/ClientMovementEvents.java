@@ -54,6 +54,7 @@ public final class ClientMovementEvents {
                 KeyMappings.ROLL.isDown(), minecraft.options.keySprint.isDown() || player.isSprinting(),
                 (player.input.keyPresses.left() ? 1 : 0) - (player.input.keyPresses.right() ? 1 : 0),
                 (player.input.keyPresses.forward() ? 1 : 0) - (player.input.keyPresses.backward() ? 1 : 0), minecraft.options.keyUse.isDown());
+        ParkourPhysics.runtime(player).steering.sample(player.tickCount, buttons);
         var controller = MovementPhysics.controller(player);
         MovementPhysics.observe(player);
         ParkourPhysics.update(player);
@@ -127,8 +128,8 @@ public final class ClientMovementEvents {
         if (payload.state().acknowledgedSequence() < acknowledged) return;
         acknowledged = payload.state().acknowledgedSequence();
         while (!PENDING.isEmpty() && PENDING.getFirst().input().sequence() <= acknowledged) PENDING.removeFirst();
-        boolean confirmedLanding = SlidePrediction.serverLandedFirst(payload.correctMotion(), payload.state(),
-                controller.snapshot(player.tickCount).parkour());
+        var before = controller.snapshot(player.tickCount).parkour();
+        boolean confirmedLanding = SlidePrediction.serverLandedFirst(payload.correctMotion(), payload.state(), before);
         controller.restore(payload.state(), player.tickCount);
         if (payload.correctMotion()) {
             player.setDeltaMovement(payload.velocity());
@@ -145,7 +146,7 @@ public final class ClientMovementEvents {
                 ParkourPhysics.applySlide(player, pending.frame(), pending.values(), payload.correctMotion());
         }
         if (confirmedLanding && SlidePrediction.sameSlide(payload.state().parkour(), controller.snapshot(player.tickCount).parkour()))
-            ParkourPhysics.applySlide(player, ParkourPhysics.frame(player, false), NAttributes.read(player));
+            ParkourPhysics.confirmLanding(player, before.slideBoost());
         MovementPhysics.observe(player);
         MovementPhysics.applyCrouch(player);
         MovementActionHooks.reconcile(player);

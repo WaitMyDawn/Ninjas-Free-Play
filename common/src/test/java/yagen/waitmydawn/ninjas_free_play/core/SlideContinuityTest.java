@@ -1,6 +1,7 @@
 package yagen.waitmydawn.ninjas_free_play.core;
 
 import org.junit.jupiter.api.Test;
+import yagen.waitmydawn.ninjas_free_play.animation.core.Vector3;
 import static org.junit.jupiter.api.Assertions.*;
 
 class SlideContinuityTest {
@@ -67,6 +68,30 @@ class SlideContinuityTest {
         assertFalse(SlidePrediction.sameSlide(landed.parkour(), session.snapshot(2).parkour()));
         session.accept(input(2, true), true, true, true, true, 3, VALUES, frame(.4));
         assertFalse(SlidePrediction.sameSlide(landed.parkour(), session.snapshot(3).parkour()));
+    }
+
+    @Test void authoritativeLandingReservesTheFirstBoostBeforeTheLocalTravelStep() {
+        for (boolean reentry : new boolean[]{false, true}) {
+            var session = new MovementSession();
+            var ledger = session.parkour().slideMomentum();
+            if (reentry) ledger.launch(frame(.26), new Vector3(.26, 0, 0), VALUES);
+            session.accept(input(0, true), true, false, true, true, 0, VALUES, frame(.4));
+            var before = session.snapshot(0).parkour();
+            session.update(true, true, true, 1, VALUES, frame(.4));
+            Vector3 current = new Vector3(.4, -.08, 0);
+            var authoritative = ledger.launch(frame(.4), current, VALUES);
+            var incoming = session.snapshot(1);
+            assertTrue(SlidePrediction.serverLandedFirst(false, incoming, before));
+            var local = new MovementSession();
+            local.restore(incoming, 100);
+            var motion = SlideMomentum.confirmedLanding(before.slideBoost(), frame(.4), current, VALUES);
+            assertEquals(authoritative, motion);
+            assertEquals(reentry ? .4 : .6, motion.x(), 1e-9);
+            assertEquals(current.y(), motion.y());
+            var after = local.snapshot(100).parkour();
+            assertEquals(incoming.parkour().slideBoost(), after.slideBoost());
+            assertFalse(SlidePrediction.serverLandedFirst(false, incoming, after));
+        }
     }
 
     @Test void legacyWalkingSpeedQualifiesOnEntryAndLandingButSlowerTravelDoesNot() {

@@ -56,9 +56,10 @@ public abstract class LivingEntityMovementMixin {
         ninjas$rollFriction = 1;
         ninjas$retention = -1;
         if (entity instanceof Player player && MovementPhysics.eligible(player)
-                && (ninjas$retention = ParkourPhysics.retention(player)) >= 0) {
+                && ParkourPhysics.usesRetention(player)) {
             var below = player.getBlockPosBelowThatAffectsMyMovement();
             float friction = player.level().getBlockState(below).getFriction(player.level(), below, player);
+            ninjas$retention = ParkourPhysics.retention(player, friction);
             ninjas$rollFriction = player.onGround() ? friction * 0.91F : 0.91F;
         }
     }

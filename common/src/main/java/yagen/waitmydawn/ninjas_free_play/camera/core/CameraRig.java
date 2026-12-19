@@ -18,6 +18,7 @@ public final class CameraRig {
     }
 
     private Vector3 anchor, lastEye, entryLocal, targetLocal, lastLocal;
+    private Vector3 correction = Vector3.ZERO;
     private double started, lastTime, clearance = 1;
 
     public void reset() {
@@ -26,11 +27,17 @@ public final class CameraRig {
         entryLocal = null;
         targetLocal = null;
         lastLocal = null;
+        correction = Vector3.ZERO;
         clearance = 1;
     }
 
     public Frame sample(double now, Vector3 eye, double yaw, double pitch, Vector3 vanillaOffset,
                         double scale, CameraSettings settings, Sweep sweep) {
+        return sample(now, eye, yaw, pitch, vanillaOffset, scale, settings, sweep, Vector3.ZERO);
+    }
+
+    public Frame sample(double now, Vector3 eye, double yaw, double pitch, Vector3 vanillaOffset,
+                        double scale, CameraSettings settings, Sweep sweep, Vector3 adjustment) {
         if (!Double.isFinite(now) || !Double.isFinite(scale) || scale <= 0)
             throw new IllegalArgumentException("Invalid camera sample");
         var basis = CameraGeometry.basis(yaw, pitch);
@@ -40,6 +47,7 @@ public final class CameraRig {
             started = now;
             lastTime = now;
             clearance = 1;
+            correction = adjustment;
             entryLocal = new Vector3(-CameraGeometry.dot(vanillaOffset, basis.forward()) / scale,
                     CameraGeometry.dot(vanillaOffset, basis.right()) / scale, CameraGeometry.dot(vanillaOffset, basis.up()) / scale);
             targetLocal = requested;
@@ -58,7 +66,9 @@ public final class CameraRig {
         double phase = settings.transitionSeconds() == 0 ? 1 : Math.max(0, Math.min(1, (now - started) / settings.transitionSeconds()));
         double blend = phase * phase * (3 - 2 * phase);
         lastLocal = entryLocal.lerp(targetLocal, blend);
-        var local = lastLocal.scale(scale);
+        // Continuous changes in clearance must not restart the F5 or shoulder-swap transition.
+        correction = correction.lerp(adjustment, response(dt, settings.recoverySeconds()));
+        var local = lastLocal.add(correction.scale(blend)).scale(scale);
         var desired = anchor.add(CameraGeometry.offset(basis, local.x(), local.y(), local.z()));
         double allowed = sweep.fraction(eye, desired, settings.radius() * scale);
         if (!Double.isFinite(allowed) || allowed < 0 || allowed > 1)

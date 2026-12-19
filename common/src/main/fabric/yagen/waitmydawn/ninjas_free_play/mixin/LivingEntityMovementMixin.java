@@ -73,9 +73,9 @@ public abstract class LivingEntityMovementMixin {
     @WrapOperation(method = "travelInAir", at = @At(value = "INVOKE",
             target = "Lnet/minecraft/world/entity/LivingEntity;setDeltaMovement(DDD)V", ordinal = 1))
     private void ninjas$retainRollMomentum(LivingEntity entity, double x, double y, double z, Operation<Void> original,
-                                            @Local(ordinal = 1) Vec3 collisionVelocity) {
+                                            @Local(index = 3) float friction, @Local(ordinal = 1) Vec3 collisionVelocity) {
         if ((Object) this instanceof Player player && MovementPhysics.eligible(player)) {
-            double retention = ParkourPhysics.retention(player);
+            double retention = ParkourPhysics.retention(player, friction);
             if (retention >= 0) {
                 // Preserve collision-resolved axes and leave vertical gravity to vanilla.
                 x = collisionVelocity.x * retention;

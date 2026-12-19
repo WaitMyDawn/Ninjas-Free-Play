@@ -29,23 +29,42 @@ class SlideBoostChainTest {
                 double angle=entry*.7;
                 double x=Math.sin(angle)*speed,z=Math.cos(angle)*speed;
                 var result=momentum.launch(new ParkourFrame(x,z,x,0,z,WallContact.NONE),new Vector3(x,.1,z),DEFAULTS);
-                assertEquals(initial*1.5,Math.hypot(result.x(),result.z()),1e-9);
+                assertEquals(speed,Math.hypot(result.x(),result.z()),1e-9);
                 assertEquals(.1,result.y(),1e-9);
-                assertEquals(x/speed,result.x()/(initial*1.5),1e-9);
+                assertEquals(x,result.x(),1e-9);
                 speed=Math.hypot(result.x(),result.z())*.97;
             }
             assertEquals(initial,momentum.snapshot().referenceSpeed(),1e-9);
         }
     }
 
-    @Test void decayCanBeReplenishedButFasterExternalMomentumIsNeverClampedOrMultipliedAgain() {
+    @Test void reentryPreservesDecayAndFasterExternalMomentum() {
         var momentum=new SlideMomentum();launch(momentum,.3);
-        assertEquals(.45,launch(momentum,.32).z(),1e-9);
-        assertEquals(.375,launch(momentum,.25).z(),1e-9);
+        assertEquals(.32,launch(momentum,.32).z(),1e-9);
+        assertEquals(.25,launch(momentum,.25).z(),1e-9);
         assertEquals(1.2,launch(momentum,1.2).z(),1e-9);
         assertEquals(.3,momentum.snapshot().referenceSpeed(),1e-9);
         var reversed=momentum.launch(frame(.4),new Vector3(-.8,.2,0),DEFAULTS);
         assertEquals(-.8,reversed.x(),1e-9);assertEquals(0,reversed.z(),1e-9);
+    }
+
+    @Test void alternatingReleaseAndReentryCannotRecyclePreDragDisplacement() {
+        var momentum = new SlideMomentum();
+        double speed = launch(momentum, .28).z();
+        for (int i = 0; i < 100; i++) {
+            double measured = speed * .97 + .1274;
+            double afterDrag = measured * .546;
+            var frame = new ParkourFrame(0, measured, 0, 0, afterDrag, WallContact.NONE, .28);
+            var result = momentum.launch(frame, new Vector3(0, -.08, afterDrag), DEFAULTS);
+            assertTrue(result.z() <= Math.max(.28, afterDrag) + 1e-9);
+            assertTrue(result.z() <= speed + 1e-9);
+            speed = result.z();
+        }
+        assertEquals(.28, speed, 1e-9);
+        var wall = new ParkourFrame(.001, .42, 0, 0, .21, WallContact.NONE);
+        assertEquals(0, momentum.launch(wall, new Vector3(0, 0, .21), DEFAULTS).x());
+        assertEquals(Vector3.ZERO, momentum.launch(wall, Vector3.ZERO, DEFAULTS));
+        assertEquals(1.1, momentum.launch(wall, new Vector3(0, .4, 1.1), DEFAULTS).z());
     }
 
     @Test void recoveryRequiresSixConsecutiveNormalGroundSamplesAndCountsEachTickOnce() {
@@ -102,7 +121,7 @@ class SlideBoostChainTest {
         for(double multiplier:new double[]{2,1.5,1,.5,0}) {
             var values=new MovementValues(a -> a==MovementAttribute.SLIDE_SPEED_MULTIPLIER?multiplier:a.defaultValue());
             var result=momentum.launch(frame(.4),new Vector3(0,.2,.4),values);
-            assertEquals(multiplier>1?.3*multiplier:.4*multiplier,result.z(),1e-9);
+            assertEquals(.4*Math.min(1,multiplier),result.z(),1e-9);
             assertEquals(.3,momentum.snapshot().referenceSpeed(),1e-9);
             assertEquals(.2,result.y(),1e-9);
         }

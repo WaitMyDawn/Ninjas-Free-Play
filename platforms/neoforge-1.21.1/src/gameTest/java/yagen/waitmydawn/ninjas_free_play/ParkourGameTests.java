@@ -12,6 +12,7 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 import yagen.waitmydawn.ninjas_free_play.api.attribute.NAttributes;
+import yagen.waitmydawn.ninjas_free_play.camera.BowProjection;
 import yagen.waitmydawn.ninjas_free_play.api.movement.ContactDamageContext;
 import yagen.waitmydawn.ninjas_free_play.core.*;
 import yagen.waitmydawn.ninjas_free_play.player.*;
@@ -44,6 +45,29 @@ public final class ParkourGameTests {
         helper.setBlock(2,13,3,upper?Blocks.STONE:Blocks.AIR);
         helper.setBlock(2,14,3,upper?Blocks.STONE:Blocks.AIR);
     }
+    @GameTest(template="empty")
+    public static void bowPreviewTracksDrawMotionAndTheFirstSolidFace(GameTestHelper helper) {
+        var player = air(helper);
+        player.setYRot(0);
+        player.setXRot(0);
+        var preview = new BowProjection();
+        helper.assertTrue(preview.sample(player, Vec3.ZERO, 32) == null
+                && preview.project(player, Vec3.ZERO, 1, 32) == null, "No bow or insufficient draw");
+        for (int x = 1; x <= 4; x++) helper.setBlock(x, 13, 8, Blocks.STONE);
+        helper.setBlock(2, 13, 10, Blocks.STONE);
+        var full = preview.project(player, Vec3.ZERO, 20, 32);
+        var partial = preview.project(player, Vec3.ZERO, 12, 32);
+        var moving = preview.project(player, new Vec3(.35, 0, 0), 20, 32);
+        helper.assertTrue(full.getType() == net.minecraft.world.phys.HitResult.Type.BLOCK
+                && Math.abs(full.getLocation().z - player.getZ() - 5.5) < .001, "Nearest wall must occlude the back wall");
+        helper.assertTrue(partial.getLocation().y < full.getLocation().y && full.getLocation().y < player.getEyeY() - .1,
+                "Draw time must change the vertical projection");
+        helper.assertTrue(moving.getLocation().x > full.getLocation().x + .5, "Inherited motion must invalidate cached hits");
+        helper.assertTrue(player.getDeltaMovement().equals(Vec3.ZERO) && player.getYRot() == 0 && player.getXRot() == 0,
+                "Projection must not change input or movement");
+        helper.succeed();
+    }
+
     @GameTest(template="empty")
     public static void slideKeepsNativeDamageAndKnockbackThroughAirborneTravel(GameTestHelper helper) {
         var player=air(helper);
@@ -424,7 +448,7 @@ public final class ParkourGameTests {
         helper.succeed();
     }
     @GameTest(template="empty")
-    public static void oneHundredRealSlideEntriesKeepTheOriginalSpeedTarget(GameTestHelper helper) {
+    public static void oneHundredRealSlideEntriesSpendTheBoostOnlyOnce(GameTestHelper helper) {
         var player=air(helper);helper.setBlock(2,11,2,Blocks.STONE);helper.setBlock(2,11,3,Blocks.STONE);
         var origin=player.position();var controller=MovementPhysics.controller(player);var values=NAttributes.read(player);
         double incoming=.3;
@@ -437,10 +461,11 @@ public final class ParkourGameTests {
             var decision=controller.accept(input(entry*2+1,true,false,false),true,true,true,true,player.tickCount,values,frame);
             helper.assertTrue(decision.slideStarted(),"Each release and press must remain a responsive new slide");
             ParkourPhysics.applySlide(player,frame,values);
-            helper.assertTrue(Math.abs(player.getDeltaMovement().z-.45)<1e-6,"Repeated entry must not compound the 1.5 multiplier");
+            double expected=entry==0?.45:incoming;
+            helper.assertTrue(Math.abs(player.getDeltaMovement().z-expected)<1e-6,"Repeated entry must not restore spent momentum");
             MovementPhysics.applyCrouch(player);player.travel(Vec3.ZERO);
-            helper.assertTrue(Math.abs(player.getDeltaMovement().z-.4365)<1e-6,"Every real travel step must apply the 0.03 default friction");
-            incoming=player.getDeltaMovement().z;
+            helper.assertTrue(Math.abs(player.getDeltaMovement().z-expected*.97)<1e-6,"Every real travel step must apply the 0.03 default friction");
+            incoming=Math.max(.3,player.getDeltaMovement().z);
         }
         helper.assertTrue(Math.abs(controller.snapshot(player.tickCount).parkour().slideBoost().referenceSpeed()-.3)<1e-6,"The stored reference must remain the first unboosted speed");
         helper.succeed();

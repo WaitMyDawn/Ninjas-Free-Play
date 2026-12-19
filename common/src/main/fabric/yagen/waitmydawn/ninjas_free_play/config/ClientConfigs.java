@@ -10,6 +10,7 @@ public class ClientConfigs {
     public static final FabricConfig.Value<Boolean> ENABLE_PLAYER_ANIMATIONS;
     public static final FabricConfig.Value<Double> ANIMATION_TRANSITION_SECONDS;
     public static final FabricConfig.Value<Boolean> ENABLE_SHOULDER_CAMERA;
+    public static final FabricConfig.Value<Boolean> AUTO_FIRST_PERSON;
     public static final FabricConfig.Value<String> CAMERA_VIEW_CYCLE;
     public static final FabricConfig.Value<Double> CAMERA_DISTANCE;
     public static final FabricConfig.Value<Double> CAMERA_HORIZONTAL_OFFSET;
@@ -20,6 +21,10 @@ public class ClientConfigs {
     public static final FabricConfig.Value<Double> CAMERA_RECOVERY_SECONDS;
     public static final FabricConfig.Value<Double> CAMERA_COLLISION_RADIUS;
     public static final FabricConfig.Value<Double> CAMERA_AIM_DISTANCE;
+    public static final FabricConfig.Value<Boolean> BOW_PREDICTION;
+    public static final FabricConfig.Value<Boolean> AIM_FIRST_PERSON;
+    public static final FabricConfig.Value<Double> BOW_PREDICTION_DISTANCE;
+    public static final FabricConfig.Value<Boolean> BOW_SHOW_TRAJECTORY_END;
     private static final FabricConfig.Value<Integer> CAMERA_DEFAULT_SCHEMA;
 
     static {
@@ -34,6 +39,8 @@ public class ClientConfigs {
                 .defineInRange("Default_Schema", 0, 0, 2);
         ENABLE_SHOULDER_CAMERA = BUILDER.comment("Add NFP automatic and fixed views after the vanilla back view in the perspective-key cycle.")
                 .define("Enabled", true);
+        AUTO_FIRST_PERSON = BUILDER.comment("Use first person temporarily when the automatic shoulder view is obstructed in confined spaces.")
+                .define("Auto_First_Person", true);
         CAMERA_VIEW_CYCLE = BUILDER.comment("F5 cycle mask: first person, vanilla back, NFP automatic, NFP fixed, vanilla front; at least one view must be enabled.")
                 .define("View_Cycle", ViewCycle.ALL.mask(), value -> value instanceof String mask && ViewCycle.valid(mask) ? mask : null);
         CAMERA_DISTANCE = BUILDER.comment("Camera distance behind the physical eye in unscaled blocks.")
@@ -54,6 +61,14 @@ public class ClientConfigs {
                 .defineInRange("Collision_Radius", CameraSettings.DEFAULT.radius(), .03, .5);
         CAMERA_AIM_DISTANCE = BUILDER.comment("Automatic view visual-query distance; fixed view virtual-target distance ahead of the eye, ignoring world hits and camera retraction. Does not extend interaction reach.")
                 .defineInRange("Aim_Distance", 64.0, 16, 128);
+        AIM_FIRST_PERSON = BUILDER.comment("Press Attack during ranged aim to use first person until release, firing or cancellation.")
+                .define("Aim_First_Person", true);
+        BOW_PREDICTION = BUILDER.comment("Preview bows, throwable tridents and loaded crossbows in both NFP views.")
+                .define("Bow_Prediction", true);
+        BOW_PREDICTION_DISTANCE = BUILDER.comment("Maximum total distance along the predicted path in blocks (default 256). Legacy value 0 also uses 256. Prediction stops at unloaded chunks.")
+                .defineInRange("Bow_Prediction_Distance", 256.0, 0, 512);
+        BOW_SHOW_TRAJECTORY_END = BUILDER.comment("Show the end of the simulated path if no block or entity is hit. Disable to hide the marker on a miss.")
+                .define("Bow_Show_Trajectory_End", true);
         BUILDER.pop();
         SPEC = BUILDER;
     }

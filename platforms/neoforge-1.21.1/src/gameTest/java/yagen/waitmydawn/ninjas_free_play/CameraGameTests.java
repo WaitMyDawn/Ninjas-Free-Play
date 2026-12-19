@@ -155,4 +155,29 @@ public final class CameraGameTests {
         helper.assertTrue(clippedFacing.equals(facing),"Camera retraction cannot change the virtual far aim");
         helper.succeed();
     }
+
+    @GameTest(template="empty")
+    public static void shoulderRecoversAfterRemovingTunnelWalls(GameTestHelper helper) {
+        var player = player(helper);
+        var eye = point(helper, 4.5, 3.62, 4.5);
+        var camera = new SurvivalCamera();
+        CameraRig.Sweep world = (a, b, r) -> sweep(helper, player, a, b, r);
+        for (int z = 1; z <= 6; z++) {
+            helper.setBlock(3, 3, z, Blocks.STONE);
+            helper.setBlock(5, 3, z, Blocks.STONE);
+            helper.setBlock(4, 4, z, Blocks.STONE);
+        }
+        for (int tick = 0; tick <= 3; tick++)
+            camera.update(tick, eye, 0, 0, 1, CameraSettings.DEFAULT, 4, true, world);
+        helper.assertTrue(camera.firstPerson(), "The tunnel blocks both shoulders and overhead clearance");
+        for (int z = 1; z <= 6; z++) {
+            helper.setBlock(5, 3, z, Blocks.AIR);
+            helper.setBlock(4, 4, z, Blocks.AIR);
+        }
+        for (int tick = 4; tick <= 11; tick++)
+            camera.update(tick, eye, 0, 0, 1, CameraSettings.DEFAULT, 4, true, world);
+        helper.assertTrue(!camera.firstPerson() && camera.adjustment().y() < 0,
+                "One remaining side wall should allow a tucked shoulder");
+        helper.succeed();
+    }
 }

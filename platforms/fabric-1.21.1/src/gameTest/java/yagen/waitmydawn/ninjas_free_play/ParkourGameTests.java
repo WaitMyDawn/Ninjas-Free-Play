@@ -11,6 +11,7 @@ import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 import yagen.waitmydawn.ninjas_free_play.api.attribute.NAttributes;
+import yagen.waitmydawn.ninjas_free_play.camera.BowProjection;
 import yagen.waitmydawn.ninjas_free_play.api.movement.ContactDamageContext;
 import yagen.waitmydawn.ninjas_free_play.core.*;
 import yagen.waitmydawn.ninjas_free_play.player.*;
@@ -40,6 +41,29 @@ public final class ParkourGameTests implements FabricGameTest {
         helper.setBlock(2,13,3,upper?Blocks.STONE:Blocks.AIR);
         helper.setBlock(2,14,3,upper?Blocks.STONE:Blocks.AIR);
     }
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE)
+    public static void bowPreviewTracksDrawMotionAndTheFirstSolidFace(GameTestHelper helper) {
+        var player = air(helper);
+        player.setYRot(0);
+        player.setXRot(0);
+        var preview = new BowProjection();
+        helper.assertTrue(preview.sample(player, Vec3.ZERO, 32) == null
+                && preview.project(player, Vec3.ZERO, 1, 32) == null, "No bow or insufficient draw");
+        for (int x = 1; x <= 4; x++) helper.setBlock(x, 13, 8, Blocks.STONE);
+        helper.setBlock(2, 13, 10, Blocks.STONE);
+        var full = preview.project(player, Vec3.ZERO, 20, 32);
+        var partial = preview.project(player, Vec3.ZERO, 12, 32);
+        var moving = preview.project(player, new Vec3(.35, 0, 0), 20, 32);
+        helper.assertTrue(full.getType() == net.minecraft.world.phys.HitResult.Type.BLOCK
+                && Math.abs(full.getLocation().z - player.getZ() - 5.5) < .001, "Nearest wall must occlude the back wall");
+        helper.assertTrue(partial.getLocation().y < full.getLocation().y && full.getLocation().y < player.getEyeY() - .1,
+                "Draw time must change the vertical projection");
+        helper.assertTrue(moving.getLocation().x > full.getLocation().x + .5, "Inherited motion must invalidate cached hits");
+        helper.assertTrue(player.getDeltaMovement().equals(Vec3.ZERO) && player.getYRot() == 0 && player.getXRot() == 0,
+                "Projection must not change input or movement");
+        helper.succeed();
+    }
+
     @GameTest(template = FabricGameTest.EMPTY_STRUCTURE)
     public static void slideKeepsNativeDamageAndKnockbackThroughAirborneTravel(GameTestHelper helper) {
         var player=air(helper);

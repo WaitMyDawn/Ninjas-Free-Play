@@ -18,6 +18,18 @@ public final class HumanoidRig {
             return new Frame(transform(local.position), rotation.multiply(local.rotation));
         }
 
+        /** Counter backward lean around the shoulder line without changing the separation of paired grips. */
+        public Frame supportedGrip(Frame local, double weight) {
+            Vector3 up = rotation.apply(new Vector3(0, -1, 0));
+            if (weight <= 0 || up.z() <= 0 || up.y() >= 0) return toModel(local);
+            double angle = Math.min(.72, Math.atan2(up.z(), -up.y())) * Math.min(1, weight);
+            Rotation counter = Rotation.fromEuler(new Vector3(angle, 0, 0));
+            Vector3 pivot = new Vector3(0, 2, 0);
+            var corrected = new Frame(pivot.add(counter.apply(local.position.add(pivot.scale(-1)))),
+                    counter.multiply(local.rotation));
+            return toModel(corrected);
+        }
+
         Frame child(Vector3 bind, BonePose pose) {
             return new Frame(transform(bind.add(pose.position())), rotation.multiply(Rotation.fromEuler(pose.rotation())));
         }

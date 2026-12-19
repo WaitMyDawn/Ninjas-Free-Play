@@ -93,6 +93,7 @@
     "files": [
       "NinjasFreePlay.java",
       "api/attribute/NAttributes.java",
+      "camera/RangedComponents.java",
       "camera/client/ShoulderCamera.java",
       "mixin/LivingEntityMovementMixin.java",
       "mixin/client/CameraMixin.java",
@@ -152,8 +153,12 @@
       "api/movement/ContactDamageContext.java",
       "api/movement/MovementApi.java",
       "camera/CameraCollision.java",
+      "camera/BowProjection.java",
+      "camera/RangedUse.java",
       "camera/CameraTargeting.java",
       "camera/client/CameraAccess.java",
+      "camera/client/BowReticle.java",
+      "camera/client/SurvivalPerspective.java",
       "mixin/ContactCollisionMixin.java",
       "mixin/client/CubeAccessor.java",
       "mixin/client/LivingEntityInputAccessor.java",
@@ -161,7 +166,22 @@
       "player/MovementCollisionAccess.java",
       "player/RollClearance.java",
       "render/BendablePart.java",
-      "render/PlayerAnimations.java"
+      "render/GripPose.java",
+      "render/PlayerAnimations.java",
+      "render/TerrainPose.java"
+    ]
+  },
+  {
+    "sourceSet": "main",
+    "tree": "minecraft",
+    "owner": "neoforge-1.21.1",
+    "targets": [
+      "fabric-1.21.1",
+      "fabric-1.21.11",
+      "neoforge-1.21.1"
+    ],
+    "files": [
+      "camera/RangedComponents.java"
     ]
   },
   {

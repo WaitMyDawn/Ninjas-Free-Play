@@ -41,9 +41,12 @@ public final class NAttributes {
     public static final RegistryObject<Attribute> AIR_MANEUVER_DURATION = holder(MovementAttribute.AIR_MANEUVER_DURATION);
     public static final RegistryObject<Attribute> SLIDE_SPEED_MULTIPLIER = holder(MovementAttribute.SLIDE_SPEED_MULTIPLIER);
     public static final RegistryObject<Attribute> SLIDE_FRICTION = holder(MovementAttribute.SLIDE_FRICTION);
+    public static final RegistryObject<Attribute> SLIDE_SURFACE_INFLUENCE = holder(MovementAttribute.SLIDE_SURFACE_INFLUENCE);
     public static final RegistryObject<Attribute> GLIDE_GRAVITY_SCALE = holder(MovementAttribute.GLIDE_GRAVITY_SCALE);
     public static final RegistryObject<Attribute> GLIDE_ASCENT_GRAVITY_SCALE = holder(MovementAttribute.GLIDE_ASCENT_GRAVITY_SCALE);
     public static final RegistryObject<Attribute> GLIDE_CONTROL_MULTIPLIER = holder(MovementAttribute.GLIDE_CONTROL_MULTIPLIER);
+    public static final RegistryObject<Attribute> AIR_TURN_RATE = holder(MovementAttribute.AIR_TURN_RATE);
+    public static final RegistryObject<Attribute> AIR_ROLL_TURN_RATIO = holder(MovementAttribute.AIR_ROLL_TURN_RATIO);
     public static final RegistryObject<Attribute> WALL_DASH_STRENGTH = holder(MovementAttribute.WALL_DASH_STRENGTH);
     public static final RegistryObject<Attribute> WALL_DASH_INTERVAL = holder(MovementAttribute.WALL_DASH_INTERVAL);
     public static final RegistryObject<Attribute> FLYING_KICK_DAMAGE = holder(MovementAttribute.FLYING_KICK_DAMAGE);

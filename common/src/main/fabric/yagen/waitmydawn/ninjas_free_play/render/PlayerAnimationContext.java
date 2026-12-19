@@ -23,7 +23,7 @@ public final class PlayerAnimationContext {
     public final boolean retainHeadAim;
     public final Vector3 groundingOffset;
     public final Rotation baseRotation;
-    public final double armUseWeight;
+    public final ArmChannels.Weights armUseWeight;
     public final double consumptionWeight;
     public final Bone consumingArm;
     public final double consumptionMotion;
@@ -33,7 +33,7 @@ public final class PlayerAnimationContext {
         slim = entity.getSkin().model() == PlayerModelType.SLIM;
         scale = entity.getScale();
         var rawSample = PlayerAnimations.sample(entity, partialTick);
-        armUseWeight = AnimationPreviewController.isActive(entity, partialTick) ? 0 : MovementAnimations.armUseWeight(entity, partialTick);
+        armUseWeight = AnimationPreviewController.isActive(entity, partialTick) ? ArmChannels.Weights.NONE : MovementAnimations.armUseWeight(entity, partialTick);
         consumptionWeight = AnimationPreviewController.isActive(entity, partialTick) ? 0 : MovementAnimations.consumptionWeight(entity, partialTick);
         consumingArm = MovementAnimations.consumingArm(entity, partialTick);
         consumptionMotion = .3 * Math.sin((entity.tickCount + partialTick) * 1.5);
@@ -47,7 +47,8 @@ public final class PlayerAnimationContext {
         baseRotation = base;
         rootWorldRotation = base.multiply(rootLocalRotation);
         var planted = WallPoseAdapter.apply(entity, rawSample, rootLocalRotation, base, heightScale, partialTick);
-        sample = equipmentBody(planted.sample(), rootLocalRotation, AnimationPreviewController.isActive(entity, partialTick) ? 0 : MovementAnimations.bodyUseWeight(entity, partialTick));
+        var equipped = equipmentBody(planted.sample(), rootLocalRotation, AnimationPreviewController.isActive(entity, partialTick) ? 0 : MovementAnimations.bodyUseWeight(entity, partialTick));
+        sample = HandGrounding.adapt(this, equipped, partialTick);
         groundingOffset = HandGrounding.offset(this, partialTick, base).add(planted.offset());
         worldLook = base.apply(inspection.apply(base.inverse().apply(PlayerAnimations.look(entity, partialTick))));
     }

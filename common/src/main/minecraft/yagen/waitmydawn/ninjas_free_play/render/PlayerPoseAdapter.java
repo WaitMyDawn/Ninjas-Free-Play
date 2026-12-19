@@ -37,23 +37,11 @@ public final class PlayerPoseAdapter {
         BonePose result = original.blend(new BonePose(frame.position(), target.toEuler(), local.bend()), weight);
         if (center > 0 && (part == PlayerAnimationContext.current().model.leftArm || part == PlayerAnimationContext.current().model.rightArm)) {
             var context = PlayerAnimationContext.current();
-            if (context.armUseWeight > 0) {
-                Rotation equipment = context.rootLocalRotation.inverse().multiply(Rotation.fromEuler(original.rotation()));
-                double useWeight = context.armUseWeight;
-                double bend = 0;
-                Bone arm = part == context.model.leftArm ? Bone.LEFT_ARM : Bone.RIGHT_ARM;
-                if (context.consumptionWeight > 0) {
-                    if (arm == context.consumingArm) {
-                        Rotation head = Rotation.fromEuler(new Vector3(context.model.head.xRot, context.model.head.yRot, context.model.head.zRot));
-                        var food = ConsumptionArmPose.solve(context.sample.pose(), arm, head,
-                                context.entity.getSkin().model() == PlayerSkin.Model.SLIM, context.consumptionMotion);
-                        equipment = slerp(equipment, Rotation.fromEuler(food.rotation()), context.consumptionWeight);
-                        bend = food.bend() * context.consumptionWeight;
-                    } else useWeight *= 1 - context.consumptionWeight;
-                }
-                Rotation rotation = slerp(Rotation.fromEuler(result.rotation()), equipment, useWeight);
-                result = new BonePose(result.position(), rotation.toEuler(), result.bend() + (bend - result.bend()) * useWeight);
-            }
+            var model = context.model;
+            boolean left = part == model.leftArm;
+            result = GripPose.compose(context, left ? Bone.LEFT_ARM : Bone.RIGHT_ARM,
+                    left ? model.leftArmPose : model.rightArmPose, left ? model.rightArmPose : model.leftArmPose,
+                    model.head, context.entity.getSkin().model() == PlayerSkin.Model.SLIM, original, result);
         }
         if (retainLook && PlayerAnimationContext.current().retainHeadAim) {
             var context = PlayerAnimationContext.current();
@@ -65,12 +53,6 @@ public final class PlayerPoseAdapter {
         part.setPos((float) result.position().x(), (float) result.position().y(), (float) result.position().z());
         part.setRotation((float) result.rotation().x(), (float) result.rotation().y(), (float) result.rotation().z());
         ((BendablePart) (Object) part).ninjas$setBend(result.bend(), center);
-    }
-
-    private static Rotation slerp(Rotation from, Rotation to, double weight) {
-        var result = new Quaternionf((float) from.x(), (float) from.y(), (float) from.z(), (float) from.w());
-        result.slerp(new Quaternionf((float) to.x(), (float) to.y(), (float) to.z(), (float) to.w()), (float) weight);
-        return new Rotation(result.x, result.y, result.z, result.w);
     }
 
     public static void applyRoot(AbstractClientPlayer entity, PoseStack poseStack) {

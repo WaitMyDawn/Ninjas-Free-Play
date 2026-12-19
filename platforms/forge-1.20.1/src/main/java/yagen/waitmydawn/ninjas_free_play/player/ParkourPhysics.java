@@ -52,6 +52,7 @@ public final class ParkourPhysics {
 
     public static void beforeTravel(Player player) {
         runtime(player).travelStart = player.position();
+        runtime(player).groundedAtTravelStart = player.onGround();
         update(player);
         var state = MovementPhysics.controller(player).snapshot(player.tickCount);
         var mode = state.parkour().mode();
@@ -78,6 +79,26 @@ public final class ParkourPhysics {
         var launch = MovementPhysics.controller(player).parkour().slideMomentum().launch(frame,
                 new yagen.waitmydawn.ninjas_free_play.animation.core.Vector3(current.x, current.y, current.z), values);
         if (applyMotion) player.setDeltaMovement(launch.x(), launch.y(), launch.z());
+    }
+
+    public static void confirmLanding(Player player, SlideBoostSnapshot before) {
+        Vec3 current = player.getDeltaMovement();
+        var launch = SlideMomentum.confirmedLanding(before, frame(player, false),
+                new yagen.waitmydawn.ninjas_free_play.animation.core.Vector3(current.x, current.y, current.z), NAttributes.read(player));
+        player.setDeltaMovement(launch.x(), launch.y(), launch.z());
+    }
+
+    public static boolean steer(Player player) {
+        var controller = MovementPhysics.controller(player);
+        var parkour = controller.parkour();
+        if (!parkour.gliding() || player.onGround() || parkour.mode().compact()
+                || !parkour.canWallJump(player.tickCount)) return false;
+        Vec3 velocity = player.getDeltaMovement();
+        var rotated = runtime(player).steering.turn(player.tickCount, velocity.x, velocity.z, player.getYRot(),
+                controller.posture().snapshot(player.tickCount), NAttributes.read(player));
+        if (rotated == null) return false;
+        player.setDeltaMovement(rotated.x(), velocity.y, rotated.z());
+        return true;
     }
 
     public static void captureTravelSpeed(Player player) {
@@ -111,10 +132,18 @@ public final class ParkourPhysics {
                 ? MovementAttribute.GLIDE_ASCENT_GRAVITY_SCALE : MovementAttribute.GLIDE_GRAVITY_SCALE) : original;
     }
 
-    public static double retention(Player player) {
+    public static boolean usesRetention(Player player) {
+        var controller = MovementPhysics.controller(player);
+        return controller.posture().rolling(player.tickCount) || switch (controller.parkour().mode()) {
+            case SLIDE, AIM_GLIDE, FLYING_KICK -> true;
+            default -> false;
+        };
+    }
+
+    public static double retention(Player player, float friction) {
         if (MovementPhysics.controller(player).posture().rolling(player.tickCount)) return 1;
         return switch (MovementPhysics.controller(player).parkour().mode()) {
-            case SLIDE -> NAttributes.read(player).slideRetention();
+            case SLIDE -> NAttributes.read(player).slideRetention(runtime(player).groundedAtTravelStart ? friction : .6f);
             case AIM_GLIDE, FLYING_KICK -> 1;
             default -> -1;
         };

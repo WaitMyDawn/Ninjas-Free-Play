@@ -28,6 +28,10 @@ public final class HandGrounding {
         SOLVERS.remove(entity);
     }
 
+    static AnimationPlayer.Sample adapt(PlayerAnimationContext context, AnimationPlayer.Sample source, float partial) {
+        return TerrainPose.apply(context, source, partial, "slim".equals(context.entity.getModelName()));
+    }
+
     public static Vector3 offset(PlayerAnimationContext context, float partialTick, Rotation base) {
         var weights = PlayerAnimations.contacts(context.entity, partialTick);
         var frames = HumanoidRig.evaluateBody(context.sample.pose(), "slim".equals(context.entity.getModelName()));
@@ -54,7 +58,7 @@ public final class HandGrounding {
         Vector3 relative = PlayerModelSpace.offset(wrist, root.position(), context.rootLocalRotation, base,
                 context.heightScale, context.entity.getScale());
         Vector3 position = new Vector3(origin.x + relative.x(), origin.y + relative.y(), origin.z + relative.z());
-        weight *= context.sample.weight();
+        weight *= context.sample.weight() * (1 - context.armUseWeight.weight(bone));
         Vector3 surface = null;
         if (weight > 0) {
             double scale = context.entity.getScale();

@@ -8,6 +8,7 @@ import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import yagen.waitmydawn.ninjas_free_play.camera.client.CameraAccess;
 import yagen.waitmydawn.ninjas_free_play.camera.client.ShoulderCamera;
 
@@ -34,5 +35,11 @@ public abstract class CameraMixin implements CameraAccess {
         Camera camera = (Camera) (Object) this;
         Entity entity = camera.entity();
         if (entity != null) ShoulderCamera.setup(camera, entity.level(), entity, partial);
+    }
+
+    @Inject(method = "isDetached", at = @At("RETURN"), cancellable = true)
+    private void ninjas$clearObstructedBody(CallbackInfoReturnable<Boolean> result) {
+        if (result.getReturnValueZ() && ShoulderCamera.hidesBody((Camera) (Object) this))
+            result.setReturnValue(false);
     }
 }

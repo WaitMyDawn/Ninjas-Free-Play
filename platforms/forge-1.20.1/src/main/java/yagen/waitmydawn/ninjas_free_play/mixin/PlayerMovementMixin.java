@@ -66,6 +66,7 @@ public abstract class PlayerMovementMixin implements MovementAccess {
             ParkourPhysics.beforeTravel(player);
             MovementPhysics.driveRoll(player);
             ParkourPhysics.captureTravelSpeed(player);
+            if (ParkourPhysics.steer(player)) return new Vec3(0, input.y, 0);
             if (ninjas$movement.posture().rolling(player.tickCount)) {
                 double scale = RollDrive.inputScale(ninjas$movement.posture().snapshot(player.tickCount));
                 return input.multiply(scale, 1, scale);
