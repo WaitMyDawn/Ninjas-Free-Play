@@ -1,69 +1,46 @@
 # Ninjas Free Play
 
-If you're used to going anywhere in Warframe, Minecraft can feel a little grounded. Ninjas Free Play brings that freedom of movement into your world: slide into a bullet jump, glide across a gap, latch onto a wall, and kick off into your next jump.
+If you're used to going anywhere in Warframe, Minecraft can feel a little grounded. Slide under a gate, launch across a gap, then roll in midair to reach the next rooftop. Ninjas Free Play lets you string those moves together while wearing your own skin and armor.
 
-Slides, jumps, and rolls flow into one another, with bending elbows and knees and your own Minecraft skin. Two shoulder views let you watch yourself move.
+<p align="center">
+  <img src="docs/assets-for-readme/flow-auto.gif" alt="Sliding into a bullet jump, gliding and rolling through a gate, then sliding on landing">
+</p>
 
-![Slide, bullet jump, air roll and aim glide](docs/assets-for-readme/combo-flow-cinematic.gif)
+**Try this run.** Sprint, hold **C** to slide, then look up and press **Space**. Release **C**, hold **right-click** to glide and tap **Caps Lock** to roll. Press **C** again as you land.
+
+Captured in **NFP Automatic View** on Minecraft Java 1.21.1 with NeoForge. **Delphinium (Alex)** is an original skin by **Yagen**.
 
 ## In motion
 
-Skin: **Delphinium (Alex)** — an original Alex-model skin created by **Yagen**.
-
-Recorded in Minecraft Java 1.21.1. The cinematic column uses a separate recording camera.
-
 <details>
-<summary>Movement chains</summary>
+<summary><strong>Ground moves and jumps</strong> · Crouch, slide, double jump and roll</summary>
 
-| Move | NFP Free (Automatic) | NFP Fixed | Cinematic camera |
-| --- | --- | --- | --- |
-| Slide, bullet jump, air roll and glide | <img src="docs/assets-for-readme/combo-flow-auto.gif" width="240" alt="Slide, bullet jump, air roll and glide — NFP Free (Automatic)" loading="lazy"> | <img src="docs/assets-for-readme/combo-flow-fixed.gif" width="240" alt="Slide, bullet jump, air roll and glide — NFP Fixed" loading="lazy"> | <img src="docs/assets-for-readme/combo-flow-cinematic.gif" width="240" alt="Slide, bullet jump, air roll and glide — Cinematic camera" loading="lazy"> |
-| Bullet jump, latch, wall dash and glide | <img src="docs/assets-for-readme/combo-wall-auto.gif" width="240" alt="Bullet jump, latch, wall dash and glide — NFP Free (Automatic)" loading="lazy"> | <img src="docs/assets-for-readme/combo-wall-fixed.gif" width="240" alt="Bullet jump, latch, wall dash and glide — NFP Fixed" loading="lazy"> | <img src="docs/assets-for-readme/combo-wall-cinematic.gif" width="240" alt="Bullet jump, latch, wall dash and glide — Cinematic camera" loading="lazy"> |
+| Stay low | Clear the gap |
+| --- | --- |
+| ![Crouch walking under a beam and sliding through the next opening](docs/assets-for-readme/low-route-auto.gif) | ![Bullet jumping across a gap and flipping onto the upper platform](docs/assets-for-readme/jump-auto.gif) |
+| Hold **C** to walk under the first beam. Sprint, then press **C** again to slide under the second. | Launch with **C + Space**, release both keys, then tap **Space** in midair. |
+
+**Roll in any direction**
+
+![Forward roll, right side flip and backward handspring](docs/assets-for-readme/rolls-auto.gif)
+
+Tap **Caps Lock** to roll forward. Hold **A** or **D** for a side flip, or **S** for a backward handspring.
 
 </details>
 
 <details>
-<summary>Ground movement</summary>
+<summary><strong>Air moves and walls</strong> · Steer, wall dash and kick</summary>
 
-| Move | NFP Free (Automatic) | NFP Fixed | Cinematic camera |
-| --- | --- | --- | --- |
-| Crouch walking | <img src="docs/assets-for-readme/crouch-walk-auto.gif" width="240" alt="Crouch walking — NFP Free (Automatic)" loading="lazy"> | <img src="docs/assets-for-readme/crouch-walk-fixed.gif" width="240" alt="Crouch walking — NFP Fixed" loading="lazy"> | <img src="docs/assets-for-readme/crouch-walk-cinematic.gif" width="240" alt="Crouch walking — Cinematic camera" loading="lazy"> |
-| Slide | <img src="docs/assets-for-readme/slide-auto.gif" width="240" alt="Slide — NFP Free (Automatic)" loading="lazy"> | <img src="docs/assets-for-readme/slide-fixed.gif" width="240" alt="Slide — NFP Fixed" loading="lazy"> | <img src="docs/assets-for-readme/slide-cinematic.gif" width="240" alt="Slide — Cinematic camera" loading="lazy"> |
+| Steer in midair | Run the wall |
+| --- | --- |
+| ![Steering a glide through two offset gates](docs/assets-for-readme/glide-turn-auto.gif) | ![Latching onto a wall, dashing up and sideways, then pushing off onto a ledge](docs/assets-for-readme/wall-route-auto.gif) |
+| Hold **right-click** and steer with **WASD**. Let go of the movement keys to keep your new heading. | Hold **right-click** beside a wall. Face it and tap **Space** with **W**, **D**, then **S** to climb, move right and push off. |
 
-</details>
+**Kick into a slide**
 
-<details>
-<summary>Jumps and rolls</summary>
+![Flying kick knocking a cow back before a landing slide](docs/assets-for-readme/kick-slide-auto.gif)
 
-| Move | NFP Free (Automatic) | NFP Fixed | Cinematic camera |
-| --- | --- | --- | --- |
-| Bullet jump | <img src="docs/assets-for-readme/bullet-jump-auto.gif" width="240" alt="Bullet jump — NFP Free (Automatic)" loading="lazy"> | <img src="docs/assets-for-readme/bullet-jump-fixed.gif" width="240" alt="Bullet jump — NFP Fixed" loading="lazy"> | <img src="docs/assets-for-readme/bullet-jump-cinematic.gif" width="240" alt="Bullet jump — Cinematic camera" loading="lazy"> |
-| Double jump | <img src="docs/assets-for-readme/double-jump-auto.gif" width="240" alt="Double jump — NFP Free (Automatic)" loading="lazy"> | <img src="docs/assets-for-readme/double-jump-fixed.gif" width="240" alt="Double jump — NFP Fixed" loading="lazy"> | <img src="docs/assets-for-readme/double-jump-cinematic.gif" width="240" alt="Double jump — Cinematic camera" loading="lazy"> |
-| Forward roll | <img src="docs/assets-for-readme/roll-forward-auto.gif" width="240" alt="Forward roll — NFP Free (Automatic)" loading="lazy"> | <img src="docs/assets-for-readme/roll-forward-fixed.gif" width="240" alt="Forward roll — NFP Fixed" loading="lazy"> | <img src="docs/assets-for-readme/roll-forward-cinematic.gif" width="240" alt="Forward roll — Cinematic camera" loading="lazy"> |
-| Left side flip | <img src="docs/assets-for-readme/roll-left-auto.gif" width="240" alt="Left side flip — NFP Free (Automatic)" loading="lazy"> | <img src="docs/assets-for-readme/roll-left-fixed.gif" width="240" alt="Left side flip — NFP Fixed" loading="lazy"> | <img src="docs/assets-for-readme/roll-left-cinematic.gif" width="240" alt="Left side flip — Cinematic camera" loading="lazy"> |
-| Right side flip | <img src="docs/assets-for-readme/roll-right-auto.gif" width="240" alt="Right side flip — NFP Free (Automatic)" loading="lazy"> | <img src="docs/assets-for-readme/roll-right-fixed.gif" width="240" alt="Right side flip — NFP Fixed" loading="lazy"> | <img src="docs/assets-for-readme/roll-right-cinematic.gif" width="240" alt="Right side flip — Cinematic camera" loading="lazy"> |
-| Backward handspring | <img src="docs/assets-for-readme/roll-back-auto.gif" width="240" alt="Backward handspring — NFP Free (Automatic)" loading="lazy"> | <img src="docs/assets-for-readme/roll-back-fixed.gif" width="240" alt="Backward handspring — NFP Fixed" loading="lazy"> | <img src="docs/assets-for-readme/roll-back-cinematic.gif" width="240" alt="Backward handspring — Cinematic camera" loading="lazy"> |
-
-</details>
-
-<details>
-<summary>Gliding and walls</summary>
-
-| Move | NFP Free (Automatic) | NFP Fixed | Cinematic camera |
-| --- | --- | --- | --- |
-| Aim glide | <img src="docs/assets-for-readme/aim-glide-auto.gif" width="240" alt="Aim glide — NFP Free (Automatic)" loading="lazy"> | <img src="docs/assets-for-readme/aim-glide-fixed.gif" width="240" alt="Aim glide — NFP Fixed" loading="lazy"> | <img src="docs/assets-for-readme/aim-glide-cinematic.gif" width="240" alt="Aim glide — Cinematic camera" loading="lazy"> |
-| Glide while drawing a bow | <img src="docs/assets-for-readme/glide-bow-auto.gif" width="240" alt="Glide while drawing a bow — NFP Free (Automatic)" loading="lazy"> | <img src="docs/assets-for-readme/glide-bow-fixed.gif" width="240" alt="Glide while drawing a bow — NFP Fixed" loading="lazy"> | <img src="docs/assets-for-readme/glide-bow-cinematic.gif" width="240" alt="Glide while drawing a bow — Cinematic camera" loading="lazy"> |
-| Wall latch | <img src="docs/assets-for-readme/wall-latch-auto.gif" width="240" alt="Wall latch — NFP Free (Automatic)" loading="lazy"> | <img src="docs/assets-for-readme/wall-latch-fixed.gif" width="240" alt="Wall latch — NFP Fixed" loading="lazy"> | <img src="docs/assets-for-readme/wall-latch-cinematic.gif" width="240" alt="Wall latch — Cinematic camera" loading="lazy"> |
-| Wall dashes | <img src="docs/assets-for-readme/wall-dash-auto.gif" width="240" alt="Wall dashes — NFP Free (Automatic)" loading="lazy"> | <img src="docs/assets-for-readme/wall-dash-fixed.gif" width="240" alt="Wall dashes — NFP Fixed" loading="lazy"> | <img src="docs/assets-for-readme/wall-dash-cinematic.gif" width="240" alt="Wall dashes — Cinematic camera" loading="lazy"> |
-
-</details>
-
-<details>
-<summary>Flying kick</summary>
-
-| Move | NFP Free (Automatic) | NFP Fixed | Cinematic camera |
-| --- | --- | --- | --- |
-| Kick, hit and landing slide | <img src="docs/assets-for-readme/flying-kick-auto.gif" width="240" alt="Kick, hit and landing slide — NFP Free (Automatic)" loading="lazy"> | <img src="docs/assets-for-readme/flying-kick-fixed.gif" width="240" alt="Kick, hit and landing slide — NFP Fixed" loading="lazy"> | <img src="docs/assets-for-readme/flying-kick-cinematic.gif" width="240" alt="Kick, hit and landing slide — Cinematic camera" loading="lazy"> |
+Release **C** after a bullet jump. Press it again to kick and keep holding it through landing.
 
 </details>
 
@@ -128,13 +105,15 @@ A kick deals **2 damage** by default and can hit several targets, once each. Fas
 
 Keep holding **C** until you land to flow into a slide, provided you're still moving fast enough horizontally. This also works when the kick animation finishes before you land. Release **C** to end the slide.
 
-Try a chain like this:
+### Hands and equipment
 
-**Run → C to slide → C + Space to bullet jump → release C and Space → hold right-click to glide → approach a wall → Space to wall dash.**
+Block with an offhand shield while crouching, or draw your bow as you glide. The shield example uses Minecraft's left-handed setting.
+
+![Crouching with a shield and drawing a bow while gliding in iron armor](docs/assets-for-readme/gear-auto.png)
 
 ## Camera
 
-Press **F5** to cycle through:
+Press **F5** to cycle through the five views.
 
 **First Person → Vanilla Rear View → NFP Automatic View → NFP Fixed View → Vanilla Front View**
 
@@ -143,11 +122,25 @@ Both NFP views place your character to the side, leaving the center clear. Your 
 - **NFP Automatic View:** the crosshair follows your actual aiming point. The camera moves in for close work and tucks closer to your shoulder along walls. In a tight tunnel it switches to first person until there's room to pull back. Press **F5** during that time to choose a different view and keep it when you leave.
 - **NFP Fixed View:** the crosshair normally stays centered. Your character keeps a distant aiming direction, so nearby walls don't pull your movement sideways. Close hits can land beside the crosshair.
 
-Draw a bow, charge a throwable trident, or hold a loaded crossbow in either NFP view to see the predicted impact point. Multishot shows the center projectile. The forecast assumes stationary targets and cannot predict random spread or the exact flight time of a firework. Riptide has no thrown projectile.
+### Through tight spaces
 
-**Tap Left Click** while aiming to switch to first person. Fire, cancel the draw, or put the item away to return to your previous NFP view. Press **F5** to choose a different view instead. This shortcut follows your Attack binding and works even with the preview disabled.
+![Running into a mine tunnel, switching to first person automatically and returning to shoulder view on exit](docs/assets-for-readme/tunnel-auto.gif)
 
 In Automatic View, your character briefly disappears from your screen if the camera clips into your head or you're aiming at the block directly under your feet. You can still see where you're digging.
+
+![Mining iron ore and placing spruce planks at the edge of a bridge](docs/assets-for-readme/workbench-auto.png)
+
+### Ranged aiming
+
+Draw a bow, charge a throwable trident, or hold a loaded crossbow in either NFP view to see the predicted impact point. Multishot shows the center projectile. The forecast assumes stationary targets and cannot predict random spread or the exact flight time of a firework. Riptide has no thrown projectile.
+
+**Tap left-click** while aiming to switch to first person. Fire, cancel the draw, or put the item away to return to your previous NFP view. Press **F5** to choose a different view instead. This shortcut follows your Attack binding and works even with the preview disabled.
+
+![Drawing a bow, switching to first person and returning to shoulder view as the arrow hits the target](docs/assets-for-readme/aim-auto.gif)
+
+The three previews below show a drawn bow, a charged trident and a loaded crossbow, from left to right.
+
+![Impact previews for a bow, a trident and a loaded crossbow at the same target](docs/assets-for-readme/ranged-auto.png)
 
 Use `/nfp bow` to toggle prediction in both NFP views. With prediction off, Automatic View shows its usual interaction point and Fixed View keeps the crosshair centered.
 
@@ -183,7 +176,7 @@ Each digit enables (`1`) or skips (`0`) a view in this order:
 
 If you disable the view you're using, you'll switch to the next enabled view. At least one must stay enabled; `00000` is rejected.
 
-### Switch shoulders
+### Prediction and shoulder controls
 
 | Command | Effect |
 | --- | --- |
